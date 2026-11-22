@@ -112,6 +112,15 @@ try {
     // Autoloader harus dimuat SEBELUM bootstrap/app.php memakai kelas framework.
     require_once "$base/vendor/autoload.php";
 
+    // bootstrap/cache/packages.php dari build lokal bisa mendaftarkan provider
+    // dev (mis. laravel/pail) yang tidak ikut ter-deploy. Hapus agar Laravel
+    // membangun ulang cache provider dari vendor yang ada.
+    foreach (["$base/bootstrap/cache/packages.php", "$base/bootstrap/cache/services.php"] as $cacheFile) {
+        if (is_file($cacheFile)) {
+            @unlink($cacheFile);
+        }
+    }
+
     if (! empty($GLOBALS['__needs_migrate'])) {
         // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
         $app = require "$base/bootstrap/app.php";
