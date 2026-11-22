@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Login Admin - Foodie Coffee')
+@section('title', 'Login Admin - Artisan Kopi')
 @section('content')
 <section class="auth-page">
     <div class="auth-card">
-        <h1>Admin Panel ☕</h1>
+        <h1>Admin Panel</h1>
         <p class="subtitle">Login khusus untuk Admin</p>
         @if($errors->any())<div class="alert alert-error">{{ $errors->first() }}</div>@endif
         <form method="POST" action="{{ route('login') }}">

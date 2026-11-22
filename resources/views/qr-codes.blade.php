@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Meja Restoran - Foodie Coffee</title>
+    <title>QR Code Meja Restoran - Artisan Kopi</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -221,19 +221,19 @@
     <div class="header-section">
         <div style="margin-bottom: 12px;">
             <a href="{{ route('menu') }}" class="btn btn-outline" style="font-size: 0.85rem; padding: 6px 14px;">← Kembali ke Menu</a>
-            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline" style="font-size: 0.85rem; padding: 6px 14px;">⚙️ Admin Dashboard</a>
+            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline" style="font-size: 0.85rem; padding: 6px 14px; display:inline-flex; align-items:center; gap:6px;"><x-icon name="gear" :size="15" /> Admin Dashboard</a>
         </div>
-        <h1>☕ QR Code 6 Meja Restoran</h1>
+        <h1><x-icon name="qr" :size="22" /> QR Code 6 Meja Restoran</h1>
         <p>Setiap meja memiliki kode QR unik. Pelanggan cukup scan dengan kamera HP untuk langsung memesan ke mejanya masing-masing tanpa perlu mengetik nomor meja.</p>
         
         <div class="toolbar">
             <button onclick="window.print()" class="btn btn-primary">
-                🖨️ Cetak Standee Meja (Print / PDF)
+                <x-icon name="print" :size="16" /> Cetak Standee Meja (Print / PDF)
             </button>
         </div>
 
         <div class="url-box">
-            <span>🌐 Mode Host URL QR:</span>
+            <span><x-icon name="globe" :size="15" /> Mode Host URL QR:</span>
             <select id="hostSelector" onchange="changeHost(this.value)">
                 <option value="{{ $currentUrl }}" {{ $baseUrl == $currentUrl ? 'selected' : '' }}>
                     Localhost ({{ $currentUrl }})
@@ -251,7 +251,7 @@
     <div class="qr-grid">
         @foreach($tables as $table)
         <div class="standee-card">
-            <div class="standee-brand">☕ Foodie<span>Coffee</span></div>
+            <div class="standee-brand"><x-icon name="cup" :size="22" /> Artisan<span>Kopi</span></div>
             <div class="table-pill">MEJA 0{{ $table['number'] }}</div>
             
             <div class="qr-wrapper">
@@ -263,7 +263,7 @@
             </div>
 
             <p class="scan-instruction">
-                📱 <strong>Scan untuk Pesan Menu</strong><br>
+                <x-icon name="qr" :size="16" /> <strong>Scan untuk Pesan Menu</strong><br>
                 Arahkan kamera HP Anda ke barcode ini
             </p>
 

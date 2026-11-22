@@ -5,11 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\RestaurantTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Midtrans\Config as MidtransConfig;
 use Midtrans\Snap;
+use Midtrans\Transaction;
 
 class CheckoutController extends Controller
 {
@@ -21,9 +25,10 @@ class CheckoutController extends Controller
     private function setupMidtrans(): void
     {
         MidtransConfig::$serverKey    = config('midtrans.server_key');
-        MidtransConfig::$isProduction = config('midtrans.is_production');
-        MidtransConfig::$isSanitized  = config('midtrans.is_sanitized');
-        MidtransConfig::$is3ds        = config('midtrans.is_3ds');
+        MidtransConfig::$clientKey    = config('midtrans.client_key');
+        MidtransConfig::$isProduction = (bool) config('midtrans.is_production', false);
+        MidtransConfig::$isSanitized  = (bool) config('midtrans.is_sanitized', true);
+        MidtransConfig::$is3ds        = (bool) config('midtrans.is_3ds', true);
     }
 
     public function index()
@@ -33,19 +38,21 @@ class CheckoutController extends Controller
             ->get();
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('menu')->with('error', 'Keranjang anda kosong.');
+            return redirect()->route('menu')->with('error', 'Keranjang belanja Anda kosong.');
         }
 
-        $total       = $cartItems->sum(fn($item) => $item->quantity * $item->product->price);
+        // Hitung total harga real dari database
+        $total = $cartItems->sum(fn($item) => $item->quantity * $item->product->price);
         $tableNumber = session('table_number', '1');
+        $table = RestaurantTable::where('table_number', $tableNumber)->first();
 
-        return view('checkout', compact('cartItems', 'total', 'tableNumber'));
+        return view('checkout', compact('cartItems', 'total', 'tableNumber', 'table'));
     }
 
     public function process(Request $request)
     {
         $request->validate([
-            'customer_name' => 'required|string|max:255',
+            'customer_name' => 'required|string|max:100',
             'notes'         => 'nullable|string|max:500',
         ]);
 
@@ -54,51 +61,87 @@ class CheckoutController extends Controller
             ->get();
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('menu')->with('error', 'Keranjang anda kosong.');
+            return redirect()->route('menu')->with('error', 'Keranjang belanja Anda kosong.');
         }
 
-        foreach ($cartItems as $item) {
-            if ($item->quantity > $item->product->stock) {
-                return back()->with('error', "Stok {$item->product->name} tidak cukup. Hanya tersisa {$item->product->stock}.");
-            }
+        // Validasi Meja
+        $tableNumber = session('table_number', '1');
+        $tableId = session('table_id');
+
+        $table = null;
+        if ($tableId) {
+            $table = RestaurantTable::find($tableId);
+        }
+        if (!$table) {
+            $table = RestaurantTable::where('table_number', $tableNumber)->first();
+        }
+
+        if ($table && !$table->is_active) {
+            return redirect()->route('menu')->with('error', "Meja {$table->table_number} sedang tidak aktif. Silakan hubungi barista.");
         }
 
         try {
             DB::beginTransaction();
 
-            $total       = $cartItems->sum(fn($item) => $item->quantity * $item->product->price);
-            $tableNumber = session('table_number', '1');
+            // Lock products for update to avoid race conditions
+            $productIds = $cartItems->pluck('product_id')->toArray();
+            $products = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+
+            // Validasi stok & hitung total dari database
+            $total = 0;
+            foreach ($cartItems as $item) {
+                $product = $products->get($item->product_id);
+                if (!$product || !$product->is_active) {
+                    DB::rollBack();
+                    return back()->with('error', "Produk '{$item->product->name}' tidak tersedia.");
+                }
+
+                if ($item->quantity > $product->stock) {
+                    DB::rollBack();
+                    return back()->with('error', "Stok '{$product->name}' tidak mencukupi (tersedia: {$product->stock}).");
+                }
+
+                $total += ($item->quantity * $product->price);
+            }
+
             $orderNumber = Order::generateOrderNumber();
+            $trackingToken = Str::random(32);
 
             $order = Order::create([
                 'order_number'     => $orderNumber,
-                'table_number'     => $tableNumber,
-                'customer_name'    => $request->customer_name,
+                'tracking_token'   => $trackingToken,
+                'table_id'         => $table ? $table->id : null,
+                'table_number'     => $table ? $table->table_number : $tableNumber,
+                'customer_name'    => strip_tags($request->customer_name),
                 'customer_phone'   => null,
                 'shipping_address' => null,
                 'total_amount'     => $total,
-                'status'           => 'pending',
-                'payment_status'   => 'unpaid',
-                'notes'            => $request->notes,
+                'status'           => 'pending',     // 1. Menunggu
+                'payment_status'   => 'unpaid',      // Belum bayar
+                'notes'            => $request->notes ? strip_tags($request->notes) : null,
             ]);
 
+            // Insert order items & kurangi stok
             foreach ($cartItems as $item) {
+                $product = $products->get($item->product_id);
                 OrderItem::create([
                     'order_id'      => $order->id,
-                    'product_id'    => $item->product_id,
-                    'product_name'  => $item->product->name,
-                    'product_price' => $item->product->price,
+                    'product_id'    => $product->id,
+                    'product_name'  => $product->name,
+                    'product_price' => $product->price,
                     'quantity'      => $item->quantity,
-                    'subtotal'      => $item->quantity * $item->product->price,
+                    'subtotal'      => $item->quantity * $product->price,
                 ]);
-                $item->product->decrement('stock', $item->quantity);
+
+                $product->decrement('stock', $item->quantity);
             }
 
+            // Kosongkan keranjang belanja
             CartItem::where('session_id', $this->sessionId())->delete();
 
-            // Generate Midtrans Snap Token if configured
-            $snapToken = null;
+            // Generate Midtrans Snap Token jika konfigurasi tersedia
             $serverKey = config('midtrans.server_key');
+            $snapToken = null;
 
             if (!empty($serverKey) && !str_contains($serverKey, 'XXXXXXXXXXXXXXXXXXXXXXXX')) {
                 try {
@@ -107,7 +150,7 @@ class CheckoutController extends Controller
                     $itemDetails = $order->items->map(fn($item) => [
                         'id'       => (string) $item->product_id,
                         'price'    => (int) $item->product_price,
-                        'quantity' => $item->quantity,
+                        'quantity' => (int) $item->quantity,
                         'name'     => substr($item->product_name, 0, 50),
                     ])->toArray();
 
@@ -116,16 +159,16 @@ class CheckoutController extends Controller
                             'order_id'     => $order->order_number,
                             'gross_amount' => (int) $total,
                         ],
-                        'item_details'    => $itemDetails,
+                        'item_details'     => $itemDetails,
                         'customer_details' => [
-                            'first_name' => $request->customer_name,
+                            'first_name' => $order->customer_name,
                         ],
-                        'custom_field1'   => 'Meja ' . $tableNumber,
+                        'custom_field1'    => 'Meja ' . $order->table_number,
                     ];
 
                     $snapToken = Snap::getSnapToken($params);
                 } catch (\Exception $midtransEx) {
-                    Log::warning('Midtrans Snap Notice: ' . $midtransEx->getMessage());
+                    Log::warning('Midtrans Snap Generation: ' . $midtransEx->getMessage());
                     $snapToken = null;
                 }
             }
@@ -140,7 +183,8 @@ class CheckoutController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            Log::error('Checkout Process Error: ' . $e->getMessage());
+            return back()->with('error', 'Terjadi kesalahan sistem saat memproses pesanan: ' . $e->getMessage());
         }
     }
 
@@ -148,94 +192,154 @@ class CheckoutController extends Controller
     public function payment($orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)
-            ->with('items')
+            ->with(['items.product', 'table'])
             ->firstOrFail();
 
-        $clientKey    = config('midtrans.client_key');
+        $clientKey = config('midtrans.client_key');
         $isProduction = config('midtrans.is_production');
-        $hasRealMidtrans = !empty(config('midtrans.server_key')) && !str_contains(config('midtrans.server_key'), 'XXXXXXXXXXXXXXXXXXXXXXXX');
+        $hasRealMidtrans = !empty(config('midtrans.server_key'))
+            && !str_contains(config('midtrans.server_key'), 'XXXXXXXXXXXXXXXXXXXXXXXX');
 
         return view('checkout-payment', compact('order', 'clientKey', 'isProduction', 'hasRealMidtrans'));
     }
 
-    /** Redirect setelah pembayaran Midtrans Snap selesai */
+    /**
+     * Redirect setelah pembayaran dari popup Midtrans Snap.
+     * CATATAN KEAMANAN: Jangan mempercayai parameter URL sebagai bukti pembayaran!
+     * Status riil diverifikasi via Midtrans Status API atau Webhook Notifikasi.
+     */
     public function finishPayment(Request $request, $orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)->firstOrFail();
-        $status = $request->query('status', 'success');
+        $serverKey = config('midtrans.server_key');
 
-        if ($status === 'success') {
-            $order->update([
-                'payment_status' => 'paid',
-                'status'         => 'processing',
-            ]);
-        } elseif ($status === 'pending') {
-            $order->update([
-                'payment_status' => 'pending',
-                'status'         => 'pending',
-            ]);
+        // Jika ada kredensial Midtrans riil, periksa status resmi transaksi ke server Midtrans
+        if (!empty($serverKey) && !str_contains($serverKey, 'XXXXXXXXXXXXXXXXXXXXXXXX')) {
+            try {
+                $this->setupMidtrans();
+                $midtransStatus = Transaction::status($order->order_number);
+
+                if (in_array($midtransStatus->transaction_status, ['capture', 'settlement'])) {
+                    if ($midtransStatus->fraud_status ?? 'accept' !== 'challenge') {
+                        $order->update([
+                            'payment_status' => 'paid',
+                            'payment_type'   => $midtransStatus->payment_type ?? 'midtrans',
+                            'transaction_id' => $midtransStatus->transaction_id ?? null,
+                            'status'         => ($order->status === 'pending') ? 'processing' : $order->status,
+                        ]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::info("Midtrans Status Check at Finish: " . $e->getMessage());
+            }
         }
 
         return redirect()->route('checkout.success', $order->order_number);
     }
 
-    /** Simulasi Pembayaran untuk testing lokal / offline payment */
+    /** Simulasi Pembayaran untuk Demo / Offline Testing */
     public function simulatePayment($orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)->firstOrFail();
-        $order->update([
-            'payment_status' => 'paid',
-            'payment_type'   => 'qris_simulasi',
-            'status'         => 'processing',
-        ]);
+
+        if ($order->payment_status !== 'paid') {
+            $order->update([
+                'payment_status' => 'paid',
+                'payment_type'   => 'qris_simulasi_demo',
+                'status'         => ($order->status === 'pending') ? 'processing' : $order->status,
+            ]);
+        }
 
         return redirect()->route('checkout.success', $order->order_number)
-            ->with('success', 'Pembayaran berhasil dikonfirmasi! ☕');
+            ->with('success', 'Pembayaran demo berhasil dikonfirmasi! Pesanan Anda segera diproses barista. ☕');
     }
 
-    /** Callback webhook dari Midtrans setelah pembayaran */
+    /**
+     * Webhook Notifikasi Midtrans:
+     * - Verifikasi SHA512 signature
+     * - Penanganan Idempoten (tidak memproses 2x)
+     * - Pemisahan status pembayaran & pengerjaan
+     * - Pengembalian stok otomatis jika pesanan batal/expired
+     */
     public function notification(Request $request)
     {
         $this->setupMidtrans();
+        $serverKey = config('midtrans.server_key');
+
+        $payload = $request->all();
+        $orderNumber = $payload['order_id'] ?? null;
+        $statusCode  = $payload['status_code'] ?? null;
+        $grossAmount = $payload['gross_amount'] ?? null;
+        $signature   = $payload['signature_key'] ?? null;
+        $transStatus = $payload['transaction_status'] ?? null;
+        $fraudStatus = $payload['fraud_status'] ?? 'accept';
+        $paymentType = $payload['payment_type'] ?? null;
+        $transId     = $payload['transaction_id'] ?? null;
+
+        if (!$orderNumber || !$statusCode || !$grossAmount) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid payload format'], 400);
+        }
+
+        // 1. Verifikasi Signature Midtrans: SHA512(order_id + status_code + gross_amount + ServerKey)
+        if (!empty($serverKey)) {
+            $expectedSignature = hash('sha512', $orderNumber . $statusCode . $grossAmount . $serverKey);
+            if ($signature !== $expectedSignature) {
+                Log::warning("Midtrans Invalid Signature for Order {$orderNumber}");
+                return response()->json(['status' => 'error', 'message' => 'Invalid signature key'], 403);
+            }
+        }
+
+        $order = Order::where('order_number', $orderNumber)->with('items')->first();
+        if (!$order) {
+            return response()->json(['status' => 'not found'], 404);
+        }
+
+        // 2. Idempotency Check: Jika sudah dibayar, abaikan notifikasi berulang
+        if ($order->payment_status === 'paid' && in_array($transStatus, ['capture', 'settlement'])) {
+            return response()->json(['status' => 'ok', 'message' => 'Already settled']);
+        }
 
         try {
-            $notification = new \Midtrans\Notification();
-            $orderNumber  = $notification->order_id;
-            $status       = $notification->transaction_status;
-            $payType      = $notification->payment_type;
-            $fraudStatus  = $notification->fraud_status ?? 'accept';
-            $transId      = $notification->transaction_id;
+            DB::beginTransaction();
 
-            $order = Order::where('order_number', $orderNumber)->first();
-            if (!$order) return response()->json(['status' => 'not found'], 404);
+            if ($transStatus === 'capture') {
+                if ($fraudStatus === 'challenge') {
+                    $order->payment_status = 'pending';
+                } else {
+                    $order->payment_status = 'paid';
+                    if ($order->status === 'pending') {
+                        $order->status = 'processing'; // 2. Diproses
+                    }
+                }
+            } elseif ($transStatus === 'settlement') {
+                $order->payment_status = 'paid';
+                if ($order->status === 'pending') {
+                    $order->status = 'processing';     // 2. Diproses
+                }
+            } elseif (in_array($transStatus, ['cancel', 'deny', 'expire'])) {
+                $order->payment_status = ($transStatus === 'expire') ? 'expired' : 'failed';
 
-            if ($status === 'capture') {
-                $payStatus   = $fraudStatus === 'challenge' ? 'challenge' : 'paid';
-                $orderStatus = $fraudStatus === 'challenge' ? 'pending' : 'processing';
-            } elseif ($status === 'settlement') {
-                $payStatus   = 'paid';
-                $orderStatus = 'processing';
-            } elseif (in_array($status, ['cancel', 'deny', 'expire'])) {
-                $payStatus   = $status;
-                $orderStatus = 'cancelled';
-            } elseif ($status === 'pending') {
-                $payStatus   = 'pending';
-                $orderStatus = 'pending';
-            } else {
-                $payStatus   = $status;
-                $orderStatus = 'pending';
+                // Kembalikan stok jika pesanan dibatalkan
+                if ($order->status !== 'cancelled') {
+                    $order->status = 'cancelled';      // 5. Dibatalkan
+                    foreach ($order->items as $item) {
+                        Product::where('id', $item->product_id)->increment('stock', $item->quantity);
+                    }
+                }
+            } elseif ($transStatus === 'pending') {
+                $order->payment_status = 'pending';
             }
 
-            $order->update([
-                'payment_status' => $payStatus,
-                'payment_type'   => $payType,
-                'transaction_id' => $transId,
-                'status'         => $orderStatus,
-            ]);
+            $order->payment_type   = $paymentType ?: $order->payment_type;
+            $order->transaction_id = $transId ?: $order->transaction_id;
+            $order->save();
+
+            DB::commit();
 
             return response()->json(['status' => 'ok']);
         } catch (\Exception $e) {
-            Log::error('Midtrans Notification Error: ' . $e->getMessage());
+            DB::rollBack();
+            Log::error('Midtrans Notification Processing Error: ' . $e->getMessage());
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
     }
@@ -244,28 +348,35 @@ class CheckoutController extends Controller
     public function success($orderNumber)
     {
         $order = Order::where('order_number', $orderNumber)
-            ->with('items')
+            ->with(['items.product', 'table'])
             ->firstOrFail();
 
         return view('checkout-success', compact('order'));
     }
 
-    /** Track order */
+    /** Halaman form tracking pesanan pelanggan */
     public function trackForm()
     {
         return view('track-order');
     }
 
+    /**
+     * Pelacakan pesanan aman:
+     * Menerima order_number atau tracking_token acak.
+     * Menampilkan status timeline pengerjaan tanpa membocorkan data sensitif.
+     */
     public function trackResult(Request $request)
     {
-        $request->validate(['order_number' => 'required|string']);
+        $request->validate(['order_number' => 'required|string|max:100']);
+        $queryCode = trim($request->order_number);
 
-        $order = Order::where('order_number', $request->order_number)
-            ->with('items')
+        $order = Order::where('order_number', $queryCode)
+            ->orWhere('tracking_token', $queryCode)
+            ->with(['items.product', 'table'])
             ->first();
 
         if (!$order) {
-            return back()->with('error', 'Kode Pemesanan tidak ditemukan.')->withInput();
+            return back()->with('error', 'Kode pesanan atau token tracking tidak ditemukan. Periksa kembali struk/pesanan Anda.')->withInput();
         }
 
         return view('track-order', compact('order'));

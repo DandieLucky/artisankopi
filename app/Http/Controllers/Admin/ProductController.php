@@ -11,15 +11,23 @@ use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
-    
-
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with('category')->latest()->paginate(15);
-        return view('admin.products.index', compact('products'));
-    }
+        $query = Product::with('category')->latest();
 
-    
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        $products = $query->paginate(15)->withQueryString();
+        $categories = Category::all();
+
+        return view('admin.products.index', compact('products', 'categories'));
+    }
 
     public function create()
     {
@@ -27,19 +35,17 @@ class ProductController extends Controller
         return view('admin.products.create', compact('categories'));
     }
 
-    
-
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_bestseller' => 'boolean',
-            'is_active' => 'boolean',
+            'name'          => 'required|string|max:255',
+            'description'   => 'nullable|string',
+            'price'         => 'required|numeric|min:0',
+            'stock'         => 'required|integer|min:0',
+            'category_id'   => 'required|exists:categories,id',
+            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'is_bestseller' => 'nullable|boolean',
+            'is_active'     => 'nullable|boolean',
         ]);
 
         $data = $request->except('image');
@@ -54,10 +60,8 @@ class ProductController extends Controller
         Product::create($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Product created successfully!');
+            ->with('success', 'Produk berhasil ditambahkan!');
     }
-
-    
 
     public function edit(Product $product)
     {
@@ -65,19 +69,17 @@ class ProductController extends Controller
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
-    
-
     public function update(Request $request, Product $product)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_bestseller' => 'boolean',
-            'is_active' => 'boolean',
+            'name'          => 'required|string|max:255',
+            'description'   => 'nullable|string',
+            'price'         => 'required|numeric|min:0',
+            'stock'         => 'required|integer|min:0',
+            'category_id'   => 'required|exists:categories,id',
+            'image'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'is_bestseller' => 'nullable|boolean',
+            'is_active'     => 'nullable|boolean',
         ]);
 
         $data = $request->except('image');
@@ -85,8 +87,7 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
 
         if ($request->hasFile('image')) {
-            
-            if ($product->image_path) {
+            if ($product->image_path && !str_starts_with($product->image_path, 'images/')) {
                 Storage::disk('public')->delete($product->image_path);
             }
             $data['image_path'] = $request->file('image')->store('products', 'public');
@@ -95,20 +96,18 @@ class ProductController extends Controller
         $product->update($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Product updated successfully!');
+            ->with('success', 'Produk berhasil diperbarui!');
     }
-
-    
 
     public function destroy(Product $product)
     {
-        if ($product->image_path) {
+        if ($product->image_path && !str_starts_with($product->image_path, 'images/')) {
             Storage::disk('public')->delete($product->image_path);
         }
 
         $product->delete();
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Product deleted successfully!');
+            ->with('success', 'Produk berhasil dihapus!');
     }
 }

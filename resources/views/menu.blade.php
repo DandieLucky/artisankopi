@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Menu - Foodie Coffee')
+@section('title', 'Menu - Artisan Kopi')
 @section('content')
 <section class="menu-page-section">
     <div class="container">
@@ -7,7 +7,7 @@
         {{-- Table Banner for Customer Context --}}
         @if(session('table_number'))
         <div class="menu-table-alert">
-            <span class="icon">🪑</span>
+            <span class="icon"><x-icon name="chair" :size="16" /></span>
             <div>
                 <strong>Meja {{ session('table_number') }}</strong>
                 <span>Pesanan akan langsung diantar ke meja Anda</span>
@@ -48,10 +48,10 @@
             @foreach($products as $product)
             <div class="product-card">
                 <div class="card-image">
-                    @if($product->image_path)
-                        <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                    @if($product->image_url)
+                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
                     @else
-                        <div class="placeholder-img">☕</div>
+                        <div class="placeholder-img"><x-icon name="cup" :size="56" :stroke="1.4" /></div>
                     @endif
                     @if($product->is_bestseller)<span class="badge">Favorit</span>@endif
                 </div>
@@ -74,7 +74,7 @@
         <div class="pagination">{{ $products->appends(request()->query())->links('pagination') }}</div>
         @else
         <div class="empty-cart">
-            <div class="icon">🔍</div>
+            <div class="icon"><x-icon name="search" :size="18" /></div>
             <h2>Menu tidak ditemukan</h2>
             <p>Coba kata kunci pencarian atau kategori lain</p>
             <a href="{{ route('menu') }}" class="btn btn-primary" style="margin-top:12px">Lihat Semua Menu</a>

@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Keranjang Pesanan - Foodie Coffee')
+@section('title', 'Keranjang Pesanan - Artisan Kopi')
 @section('content')
 <section class="cart-page" style="padding: 24px 0 60px;">
 <div class="container" style="max-width: 800px; margin: 0 auto;">
     
     @if(session('table_number'))
     <div style="display:flex; justify-content:space-between; align-items:center; background:var(--warm-gray); padding:10px 16px; border-radius:var(--radius-sm); margin-bottom:20px;">
-        <span style="font-weight:600; color:var(--primary);">🪑 Meja {{ session('table_number') }}</span>
+        <span style="font-weight:600; color:var(--primary); display:inline-flex; align-items:center; gap:6px;"><x-icon name="chair" :size="16" /> Meja {{ session('table_number') }}</span>
         <a href="{{ route('menu') }}" style="color:var(--accent); font-size:0.88rem; font-weight:600;">+ Tambah Menu</a>
     </div>
     @endif
@@ -21,10 +21,10 @@
         @foreach($cartItems as $item)
         <div class="cart-card-item" id="row-{{ $item->id }}">
             <div class="cart-card-img">
-                @if($item->product->image_path)
-                    <img src="{{ asset('storage/'.$item->product->image_path) }}" alt="{{ $item->product->name }}">
+                @if($item->product->image_url)
+                    <img src="{{ $item->product->image_url }}" alt="{{ $item->product->name }}" loading="lazy">
                 @else
-                    <div class="placeholder-sm">☕</div>
+                    <div class="placeholder-sm"><x-icon name="cup" :size="26" :stroke="1.5" /></div>
                 @endif
             </div>
 
@@ -34,7 +34,7 @@
                         <h4 class="cart-item-title">{{ $item->product->name }}</h4>
                         <span class="cart-item-cat">{{ $item->product->category->name }}</span>
                     </div>
-                    <button class="cart-del-btn" onclick="removeItem({{ $item->id }})" title="Hapus">✕</button>
+                    <button class="cart-del-btn" onclick="removeItem({{ $item->id }})" title="Hapus"><x-icon name="close" :size="15" /></button>
                 </div>
 
                 <div class="cart-card-bottom">
@@ -61,7 +61,7 @@
             <span id="cartTotal" class="summary-total-val">Rp {{ number_format($total, 0, ',', '.') }}</span>
         </div>
         <a href="{{ route('checkout.index') }}" class="btn btn-primary btn-lg" style="width:100%; justify-content:center; padding:16px; margin-top:16px; font-size:1.05rem;">
-            Lanjut ke Checkout ☕ →
+            Lanjut ke Checkout
         </a>
         <div style="text-align:center; margin-top:12px;">
             <a href="{{ route('menu') }}" style="color:var(--text-light); font-size:0.88rem;">
@@ -72,7 +72,7 @@
 
     @else
     <div class="empty-cart">
-        <div class="icon">🛒</div>
+        <div class="icon cart-bounce"><x-icon name="cart" :size="52" :stroke="1.4" /></div>
         <h2>Keranjang Anda masih kosong</h2>
         <p>Silakan pilih kopi dan menu favorit Anda terlebih dahulu</p>
         <a href="{{ route('menu') }}" class="btn btn-primary btn-lg" style="margin-top:16px">Lihat Menu</a>

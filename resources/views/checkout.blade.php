@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Checkout - Foodie Coffee')
+@section('title', 'Checkout - Artisan Kopi')
 @section('content')
 <section class="checkout-page" style="padding: 24px 0 60px;">
 <div class="container" style="max-width: 600px; margin: 0 auto;">
@@ -14,8 +14,8 @@
     <div class="checkout-container">
         {{-- Banner Nomor Meja dari Scan QR --}}
         <div class="table-banner-card">
-            <div class="table-badge-large">🪑 Meja {{ $tableNumber }}</div>
-            <p class="table-hint">Pesanan kamu akan diantar langsung ke meja ini ☕</p>
+            <div class="table-badge-large"><x-icon name="chair" :size="18" /> Meja {{ $tableNumber }}</div>
+            <p class="table-hint">Pesanan kamu akan diantar langsung ke meja ini</p>
         </div>
 
         <form class="checkout-form" action="{{ route('checkout.process') }}" method="POST">
@@ -61,7 +61,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg" style="width:100%; justify-content:center; padding: 16px; font-size: 1.05rem;">
-                Lanjut ke Pembayaran 💳
+                Lanjut ke Pembayaran
             </button>
         </form>
 

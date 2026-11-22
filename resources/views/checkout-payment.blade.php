@@ -1,18 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Pembayaran Online - Foodie Coffee')
+@section('title', 'Pembayaran Online - Artisan Kopi')
 @section('content')
 <section class="checkout-page" style="padding: 24px 0 60px;">
 <div class="container" style="max-width:500px;margin:0 auto">
 
     {{-- Header Info Meja --}}
     @if($order->table_number)
-    <div class="table-pill">🪑 Meja {{ $order->table_number }}</div>
+    <div class="table-pill"><x-icon name="chair" :size="15" /> Meja {{ $order->table_number }}</div>
     @endif
 
     <div class="payment-card">
-        <div class="payment-icon">💳</div>
+        <div class="payment-icon"><x-icon name="card" :size="34" :stroke="1.5" /></div>
         <h2>Pembayaran Online</h2>
-        <p class="payment-sub">Pesanan atas nama <strong>{{ $order->customer_name }}</strong></p>
+        <p class="payment-sub">Pesanan #{{ $order->order_number }} atas nama <strong>{{ $order->customer_name }}</strong></p>
 
         {{-- Ringkasan Order --}}
         <div class="payment-summary">
@@ -41,9 +41,9 @@
         </div>
 
         @if($order->snap_token)
-        {{-- Satu-satunya opsi pembayaran: Midtrans Payment Gateway --}}
+        {{-- Midtrans Snap Button --}}
         <button id="pay-button" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;font-size:1.05rem;padding:16px;">
-            💳 Bayar Sekarang
+            Bayar dengan Midtrans (Snap)
         </button>
 
         <div id="pay-loading" style="display:none;text-align:center;padding:14px;color:var(--text-light)">
@@ -51,13 +51,13 @@
         </div>
         @else
         {{-- Jika API Key Midtrans belum diisi di .env --}}
-        <div class="gateway-unconfigured-notice">
-            <p>⚠️ <strong>Payment Gateway Belum Aktif</strong></p>
-            <p style="font-size:0.82rem;margin:6px 0 12px;color:var(--text-light)">
-                Masukkan <code>MIDTRANS_SERVER_KEY</code> dan <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan pembayaran QRIS/E-Wallet otomatis.
+        <div class="gateway-unconfigured-notice" style="background: #FFFDF9; border: 1px dashed var(--accent); padding: 18px; border-radius: 10px; text-align: center;">
+            <p style="margin: 0 0 6px; font-weight: 600; color: #92400E;">Mode Demo / Simulasi Pembayaran</p>
+            <p style="font-size:0.82rem;margin:0 0 14px;color:var(--text-light); line-height: 1.4;">
+                Kunci Midtrans Sandbox dapat diisi melalui <code>.env</code> (MIDTRANS_SERVER_KEY). Untuk keperluan demo & review, Anda dapat mengonfirmasi pembayaran instan di bawah ini.
             </p>
-            <a href="{{ route('checkout.finish', $order->order_number) }}?status=success" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
-                Simulasikan Pembayaran Berhasil (Dev Mode)
+            <a href="{{ route('checkout.simulate', $order->order_number) }}" class="btn btn-primary btn-sm" style="width:100%;justify-content:center; padding: 12px;">
+                Konfirmasi Pembayaran Demo (Simulasi Lunas)
             </a>
         </div>
         @endif
@@ -65,7 +65,7 @@
     </div>
 
     <div style="text-align:center;margin-top:20px">
-        <a href="{{ route('menu', session('table_number') ? ['table' => session('table_number')] : []) }}" style="color:var(--text-light);font-size:0.85rem">
+        <a href="{{ route('menu', session('table_token') ? ['table' => session('table_token')] : (session('table_number') ? ['table' => session('table_number')] : [])) }}" style="color:var(--text-light);font-size:0.85rem">
             ← Kembali ke Menu
         </a>
     </div>

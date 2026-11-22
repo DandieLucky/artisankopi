@@ -1,17 +1,36 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFeedController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\TableController;
+use App\Http\Controllers\Admin\SettingController;
 
-// Root → redirect ke menu (dengan table param jika ada)
+// Health check endpoint for Docker / Render deployment
+Route::get('/health', function () {
+    try {
+        DB::connection()->getPdo();
+        $dbStatus = 'connected';
+    } catch (\Exception $e) {
+        $dbStatus = 'disconnected';
+    }
+
+    return response()->json([
+        'status'    => 'ok',
+        'database'  => $dbStatus,
+        'timestamp' => now()->toIso8601String(),
+    ]);
+})->name('health');
+
+// Root → redirect ke menu (dengan table token jika ada)
 Route::get('/', function () {
     return redirect()->route('menu', request()->only('table'));
 })->name('home');
@@ -36,8 +55,10 @@ Route::get('/checkout/success/{orderNumber}', [CheckoutController::class, 'succe
 Route::get('/track-order', [CheckoutController::class, 'trackForm'])->name('track.form');
 Route::post('/track-order', [CheckoutController::class, 'trackResult'])->name('track.result');
 
-// QR Code halaman (admin tool untuk mencetak QR)
-Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr.index');
+// Redirect public /qr-codes to admin table print
+Route::get('/qr-codes', function () {
+    return redirect()->route('admin.tables.print');
+})->name('qr.index');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -47,11 +68,27 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
+    // 1. Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('products', ProductController::class)->except(['show']);
-    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::get('/feed', DashboardFeedController::class)->name('feed');
+
+    // 2. Pesanan
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
-    Route::get('/qr-codes', [QrCodeController::class, 'index'])->name('qr.index');
+
+    // 3. Menu Produk
+    Route::resource('products', ProductController::class)->except(['show']);
+
+    // 4. Kategori
+    Route::resource('categories', CategoryController::class)->except(['show']);
+
+    // 5. QR Meja Dinamis
+    Route::get('tables/print/qr', [TableController::class, 'printQr'])->name('tables.print');
+    Route::resource('tables', TableController::class)->except(['show']);
+    Route::patch('tables/{table}/toggle', [TableController::class, 'toggleStatus'])->name('tables.toggle');
+    Route::post('tables/{table}/regenerate-token', [TableController::class, 'regenerateToken'])->name('tables.regenerate');
+
+    // 6. Pengaturan
+    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
 });

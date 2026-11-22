@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\RestaurantTable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -13,13 +14,38 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Hanya buat Admin (customer tidak perlu akun)
-        User::create([
-            'name' => 'Admin Foodie',
-            'email' => 'admin@foodie.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        // Admin user
+        User::firstOrCreate(
+            ['email' => 'admin@artisankopi.com'],
+            [
+                'name' => 'Admin Artisan Kopi',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
+
+        // Keep legacy admin login working as fallback
+        User::firstOrCreate(
+            ['email' => 'admin@foodie.com'],
+            [
+                'name' => 'Admin Foodie',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
+
+        // Buat 6 Meja Awal dengan Token Unik
+        for ($i = 1; $i <= 6; $i++) {
+            RestaurantTable::firstOrCreate(
+                ['table_number' => (string) $i],
+                [
+                    'name' => 'Meja ' . $i,
+                    'token' => 'table_' . $i . '_' . Str::random(16),
+                    'is_active' => true,
+                    'description' => 'Area Makan Meja ' . $i,
+                ]
+            );
+        }
 
         // Buat Kategori
         $categories = [
@@ -30,7 +56,10 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($categories as $cat) {
-            Category::create($cat);
+            Category::firstOrCreate(
+                ['slug' => $cat['slug']],
+                $cat
+            );
         }
 
         // Buat Produk
@@ -50,10 +79,13 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            Product::create(array_merge($product, [
-                'slug' => Str::slug($product['name']) . '-' . Str::random(5),
-                'is_active' => true,
-            ]));
+            Product::firstOrCreate(
+                ['name' => $product['name']],
+                array_merge($product, [
+                    'slug' => Str::slug($product['name']),
+                    'is_active' => true,
+                ])
+            );
         }
     }
 }

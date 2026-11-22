@@ -4,17 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\RestaurantTable;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    
-
     public function index(Request $request)
     {
-        // Save table number from QR code scan into session
-        if ($request->has('table')) {
-            session(['table_number' => $request->table]);
+        // Validasi dan simpan data meja dari scan QR code
+        if ($request->has('table') && !empty($request->table)) {
+            $table = RestaurantTable::where('token', $request->table)
+                ->orWhere('table_number', $request->table)
+                ->first();
+
+            if (!$table || !$table->is_active) {
+                return redirect()->route('menu')
+                    ->with('error', 'Meja tidak ditemukan atau sedang tidak aktif. Silakan hubungi barista.');
+            }
+
+            session([
+                'table_number' => $table->table_number,
+                'table_id'     => $table->id,
+                'table_token'  => $table->token,
+                'table_name'   => $table->name,
+            ]);
         }
 
         $tableNumber = session('table_number');

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Foodie Coffee - Pesan dari Meja')</title>
-    <meta name="description" content="@yield('meta_description', 'Pesan kopi dan makanan langsung dari meja Anda')">
+    <title>@yield('title', 'Artisan Kopi - Pesan dari Meja')</title>
+    <meta name="description" content="@yield('meta_description', 'Pesan kopi dan makanan langsung dari meja Anda di Artisan Kopi')">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     @yield('styles')
 </head>
@@ -15,12 +15,12 @@
         <div class="container navbar-container">
             <a href="{{ route('menu', session('table_number') ? ['table' => session('table_number')] : []) }}" class="nav-brand">
                 <svg viewBox="0 0 24 24"><path d="M2,21V19H20V21H2M20,8V5H18V8H20M20,3A2,2 0 0,1 22,5V8A2,2 0 0,1 20,10H18V13A4,4 0 0,1 14,17H8A4,4 0 0,1 4,13V3H20M16,5H6V13A2,2 0 0,0 8,15H14A2,2 0 0,0 16,13V5Z"/></svg>
-                Foodie<span>Coffee</span>
+                Artisan<span>Kopi</span>
             </a>
 
             <div class="nav-right-cluster">
                 @if(session('table_number'))
-                <div class="table-badge">🪑 Meja {{ session('table_number') }}</div>
+                <div class="table-badge"><x-icon name="chair" :size="15" /> Meja {{ session('table_number') }}</div>
                 @endif
 
                 <a href="{{ route('cart.index') }}" class="cart-btn" id="cartBtn" aria-label="Keranjang">
@@ -57,7 +57,7 @@
     <div class="mobile-floating-bar" id="mobileFloatingBar" style="display: none;">
         <div class="floating-bar-inner">
             <div class="floating-bar-left">
-                <span class="floating-icon">🛒</span>
+                <span class="floating-icon"><x-icon name="cart" :size="22" /></span>
                 <div>
                     <strong id="floatingBarCount">0 Item</strong>
                     <div id="floatingBarTotal" style="font-size:0.85rem;opacity:0.9;">Rp 0</div>
@@ -72,27 +72,8 @@
     @endif
 
     <footer class="footer">
-        <div class="container">
-            <div class="footer-grid">
-                <div>
-                    <h3>☕ Foodie Coffee</h3>
-                    <p>Sistem pemesanan scan QR barcode meja makan. Cepat, mudah, dan higienis langsung dari smartphone Anda.</p>
-                </div>
-                <div>
-                    <h3>Menu & Meja</h3>
-                    <ul class="footer-links">
-                        <li><a href="{{ route('menu', session('table_number') ? ['table' => session('table_number')] : []) }}">Daftar Menu</a></li>
-                        <li><a href="{{ route('cart.index') }}">Keranjang Belanja</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3>Info Restoran</h3>
-                    <p>📍 Jl. Coffee Lovers No. 42<br>📞 +62 812-3456-7890<br>Jam Buka: 08:00 - 22:00 WIB</p>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                &copy; {{ date('Y') }} Foodie Coffee. All rights reserved.
-            </div>
+        <div class="container" style="text-align: center; padding: 24px 0;">
+            <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">&copy; 2026 Artisan Kopi</p>
         </div>
     </footer>
 

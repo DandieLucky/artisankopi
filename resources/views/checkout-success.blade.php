@@ -1,22 +1,22 @@
 @extends('layouts.app')
-@section('title', 'Pesanan Diterima - Foodie Coffee')
+@section('title', 'Pesanan Diterima - Artisan Kopi')
 @section('content')
 <section class="success-page" style="padding: 24px 0 60px;">
 <div class="container" style="max-width: 500px; margin: 0 auto;">
 
     {{-- Nomor Meja & Urutan Pesanan (Fokus Utama) --}}
     <div class="success-table-hero">
-        <div class="table-title">🪑 Meja {{ $order->table_number ?? '1' }}</div>
-        <div class="table-seq">Pesanan ke-{{ $order->table_order_sequence }} di meja ini hari ini</div>
+        <div class="table-title"><x-icon name="chair" :size="16" /> Meja {{ $order->table_number ?? '1' }}</div>
+        <div class="table-seq">Kode Pesanan: #{{ $order->order_number }}</div>
     </div>
 
     {{-- Pesan Berhasil --}}
     <div class="success-card text-center" style="margin-top: 16px;">
-        <div class="success-icon">✅</div>
-        <h2>Pesanan Berhasil Dibuat!</h2>
+        <div class="success-icon success-pop"><x-icon name="check" :size="40" :stroke="2.2" /></div>
+        <h2>Pesanan Berhasil Diterima!</h2>
         <p class="success-msg">
             Terima kasih, <strong>{{ $order->customer_name }}</strong>!<br>
-            Pesanan Anda sedang disiapkan dan akan segera diantar ke meja ☕
+            Pesanan Anda sedang disiapkan barista dan akan diantar langsung ke meja Anda.
         </p>
     </div>
 
@@ -34,21 +34,29 @@
         @endforeach
 
         <div class="success-total-row">
-            <span>Total</span>
+            <span>Total Pembayaran</span>
             <span>{{ $order->formatted_total }}</span>
         </div>
 
         @if($order->notes)
         <div class="success-notes">
-            📝 Catatan: {{ $order->notes }}
+            <x-icon name="note" :size="14" /> Catatan: {{ $order->notes }}
         </div>
         @endif
     </div>
 
     {{-- Tombol Aksi --}}
-    <div class="success-actions">
-        <a href="{{ route('menu', session('table_number') ? ['table' => session('table_number')] : []) }}" class="btn btn-primary btn-lg" style="width:100%; justify-content:center; padding: 15px;">
-            ☕ Pesan Menu Lagi
+    <div class="success-actions" style="display: flex; flex-direction: column; gap: 10px;">
+        <form action="{{ route('track.result') }}" method="POST">
+            @csrf
+            <input type="hidden" name="order_number" value="{{ $order->tracking_token ?: $order->order_number }}">
+            <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: center; padding: 12px;">
+                Lacak Status Pesanan Realtime
+            </button>
+        </form>
+
+        <a href="{{ route('menu', session('table_token') ? ['table' => session('table_token')] : (session('table_number') ? ['table' => session('table_number')] : [])) }}" class="btn btn-primary btn-lg" style="width:100%; justify-content:center; padding: 14px;">
+            Pesan Menu Tambahan
         </a>
     </div>
 

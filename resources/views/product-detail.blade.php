@@ -1,14 +1,14 @@
 @extends('layouts.app')
-@section('title', $product->name . ' - Foodie Coffee')
+@section('title', $product->name . ' - Artisan Kopi')
 @section('content')
 <section class="section">
     <div class="container">
         <div class="product-detail">
             <div class="detail-image">
-                @if($product->image_path)
-                    <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}">
+                @if($product->image_url)
+                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
                 @else
-                    <div class="placeholder-lg">☕</div>
+                    <div class="placeholder-lg"><x-icon name="cup" :size="72" :stroke="1.3" /></div>
                 @endif
             </div>
             <div class="detail-info">
@@ -18,9 +18,9 @@
                 <p class="detail-desc">{{ $product->description }}</p>
                 <div class="stock-info">
                     @if($product->stock > 0)
-                        <span class="in-stock">✓ Tersedia ({{ $product->stock }} stok)</span>
+                        <span class="in-stock"><x-icon name="check" :size="14" /> Tersedia ({{ $product->stock }} stok)</span>
                     @else
-                        <span class="out-stock">✗ Stok Habis</span>
+                        <span class="out-stock"><x-icon name="close" :size="14" /> Stok Habis</span>
                     @endif
                 </div>
                 @if($product->stock > 0)
@@ -30,7 +30,7 @@
                     <button onclick="changeQty(1)">+</button>
                 </div>
                 <button class="btn btn-primary btn-lg" onclick="addToCart({{ $product->id }}, document.getElementById('qty').value)">
-                    Tambah ke Keranjang ☕
+                    Tambah ke Keranjang
                 </button>
                 @endif
             </div>
@@ -43,7 +43,7 @@
                 @foreach($related as $rel)
                 <div class="product-card">
                     <div class="card-image">
-                        @if($rel->image_path)<img src="{{ asset('storage/'.$rel->image_path) }}" alt="{{ $rel->name }}">@else<div class="placeholder-img">☕</div>@endif
+                        @if($rel->image_path)<img src="{{ asset('storage/'.$rel->image_path) }}" alt="{{ $rel->name }}">@else<div class="placeholder-img"><x-icon name="cup" :size="40" :stroke="1.5" /></div>@endif
                     </div>
                     <div class="card-body">
                         <div class="card-category">{{ $rel->category->name }}</div>
