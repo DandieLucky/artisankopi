@@ -1,14 +1,20 @@
 <?php
 /**
  * Entry point Laravel untuk Vercel Serverless Function.
+ *
+ * Catatan arsitektur:
+ * - Vercel menaruh aplikasi di /var/task (read-only); hanya /tmp yang writable.
+ * - SQLite dipakai di /tmp dan di-migrate+seed otomatis pada cold start pertama.
+ *   Setiap instance function punya /tmp sendiri, jadi untuk data yang benar-benar
+ *   persisten antar instance gunakan Postgres (Neon/Supabase).
  */
 
 error_reporting(E_ALL);
-ini_set('display_errors', '1');
+ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 ini_set('error_log', '/tmp/php-error.log');
 
-$debug = true;
+$debug = false;
 
 /**
  * Vercel dashboard kadang menyimpan nilai env sebagai "KEY=value" utuh
@@ -50,7 +56,11 @@ foreach ($wanted as $key) {
     }
 }
 
-// Vercel: hanya /tmp yang writable. Arahkan storage ke sana.
+if ($debug) {
+    ini_set('display_errors', '1');
+}
+
+// Arahkan storage ke /tmp (filesystem /var/task read-only).
 $storageTmp = '/tmp/storage';
 foreach ([
     "$storageTmp/app/public",
@@ -67,64 +77,29 @@ putenv("LARAVEL_STORAGE_PATH=$storageTmp");
 $_ENV['LARAVEL_STORAGE_PATH']    = $storageTmp;
 $_SERVER['LARAVEL_STORAGE_PATH'] = $storageTmp;
 
-// SQLite di serverless harus berada di /tmp dan disiapkan sekali per instance.
+// SQLite wajib berada di /tmp.
 $dbPath = $_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite';
 if (! str_starts_with($dbPath, '/tmp/')) {
     $dbPath = '/tmp/artisankopi.sqlite';
-    putenv("DB_DATABASE=$dbPath");
-    $_ENV['DB_DATABASE']    = $dbPath;
-    $_SERVER['DB_DATABASE'] = $dbPath;
 }
+putenv("DB_DATABASE=$dbPath");
+$_ENV['DB_DATABASE']    = $dbPath;
+$_SERVER['DB_DATABASE'] = $dbPath;
 
-if ($_ENV['DB_CONNECTION'] === 'sqlite' && ! is_file($dbPath)) {
+$needsMigrate = false;
+if (($_ENV['DB_CONNECTION'] ?? 'sqlite') === 'sqlite' && ! is_file($dbPath)) {
     @touch($dbPath);
-    $GLOBALS['__needs_migrate'] = true;
+    $needsMigrate = true;
 }
 
 $base = dirname(__DIR__);
-
-
-
-// Diagnostik cepat: /health?__diag=1
-if (isset($_GET['__diag'])) {
-    header('Content-Type: text/plain; charset=UTF-8');
-    echo "PHP " . PHP_VERSION . "\n";
-    echo "base exists: " . (is_dir($base) ? 'yes' : 'no') . "\n";
-    echo "autoload: " . (is_file("$base/vendor/autoload.php") ? 'yes' : 'no') . "\n";
-    echo "bootstrap: " . (is_file("$base/bootstrap/app.php") ? 'yes' : 'no') . "\n";
-    echo "public/index: " . (is_file("$base/public/index.php") ? 'yes' : 'no') . "\n";
-    echo "tmp writable: " . (is_writable('/tmp') ? 'yes' : 'no') . "\n";
-    echo "db path: " . ($_ENV['DB_DATABASE'] ?? '-') . " exists=" . (is_file($_ENV['DB_DATABASE'] ?? '') ? 'yes' : 'no') . "\n";
-    echo "-- env --\n";
-    foreach (['APP_ENV','APP_DEBUG','APP_KEY','DB_CONNECTION','DB_DATABASE','SESSION_DRIVER','CACHE_STORE'] as $k) {
-        $v = $_ENV[$k] ?? '(unset)';
-        if ($k === 'APP_KEY' && strlen($v) > 12) { $v = substr($v, 0, 12) . '...'; }
-        echo "$k = $v\n";
-    }
-    echo "-- meja (produksi) --\n";
-    try {
-        require_once "$base/vendor/autoload.php";
-        $db = new PDO('sqlite:' . ($_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite'));
-        foreach ($db->query("SELECT id, table_number, token, is_active FROM restaurant_tables ORDER BY id") as $t) {
-            echo "id={$t['id']} no={$t['table_number']} token={$t['token']} active={$t['is_active']}\n";
-        }
-        echo "total produk=" . $db->query("SELECT COUNT(*) c FROM products")->fetch()['c'] . "\n";
-    } catch (\Throwable $e) {
-        echo "DB query gagal: " . $e->getMessage() . "\n";
-    }
-    echo "-- php-error.log --\n";
-    echo @file_get_contents('/tmp/php-error.log') ?: '(empty)';
-    echo "\n-- vendor check --\n";
-    echo "framework: " . (is_dir("$base/vendor/laravel/framework") ? 'yes' : 'no') . "\n";
-    exit;
-}
 
 try {
     // Autoloader harus dimuat SEBELUM bootstrap/app.php memakai kelas framework.
     require_once "$base/vendor/autoload.php";
 
-    if (! empty($GLOBALS['__needs_migrate'])) {
-        // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
+    if ($needsMigrate) {
+        // Cold start pertama: migrasi + seed data awal.
         $app = require "$base/bootstrap/app.php";
         $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
         $kernel->bootstrap();
