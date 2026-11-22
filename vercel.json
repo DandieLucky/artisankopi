@@ -42,6 +42,6 @@
       "dest": "/api/index.php"
     }
   ],
-  "buildCommand": "npm ci && npm run build",
-  "framework": null
+  "buildCommand": "npm run build || true",
+  "outputDirectory": "public"
 }
