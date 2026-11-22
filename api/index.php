@@ -103,12 +103,12 @@ if (isset($_GET['__diag'])) {
     }
     echo "-- meja (produksi) --\n";
     try {
-        $tbl = Illuminate\Support\Facades\DB::table('restaurant_tables')->orderBy('id')->get(['id','table_number','token','is_active']);
+        $tbl = \Illuminate\Support\Facades\DB::table('restaurant_tables')->orderBy('id')->get(['id','table_number','token','is_active']);
         foreach ($tbl as $t) {
             echo "id={$t->id} no={$t->table_number} token={$t->token} active={$t->is_active}\n";
         }
         echo "total meja=" . $tbl->count() . "\n";
-        echo "total produk=" . Illuminate\Support\Facades\DB::table('products')->count() . "\n";
+        echo "total produk=" . \Illuminate\Support\Facades\DB::table('products')->count() . "\n";
     } catch (\Throwable $e) {
         echo "DB query gagal: " . $e->getMessage() . "\n";
     }
