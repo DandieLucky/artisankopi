@@ -3,23 +3,54 @@
  * Entry point Laravel untuk Vercel Serverless Function.
  */
 
-$debug = getenv('APP_DEBUG') === 'true' || ($_ENV['APP_DEBUG'] ?? '') === 'true';
-
-function probe(string $msg): void
-{
-    if (getenv('APP_DEBUG') === 'true') {
-        @file_put_contents('php://stderr', "[probe] $msg\n");
-    }
-}
-
-probe('api/index.php reached');
-
 error_reporting(E_ALL);
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
+ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 ini_set('error_log', '/tmp/php-error.log');
 
+$debug = false;
+
+/**
+ * Vercel dashboard kadang menyimpan nilai env sebagai "KEY=value" utuh
+ * (bukan hanya value). Normalisasi semua env yang kita butuhkan.
+ */
+$wanted = [
+    'APP_NAME', 'APP_ENV', 'APP_DEBUG', 'APP_KEY', 'APP_URL',
+    'DB_CONNECTION', 'DB_DATABASE',
+    'SESSION_DRIVER', 'SESSION_LIFETIME', 'CACHE_STORE', 'QUEUE_CONNECTION',
+    'MIDTRANS_SERVER_KEY', 'MIDTRANS_CLIENT_KEY', 'MIDTRANS_IS_PRODUCTION',
+    'MIDTRANS_IS_SANITIZED', 'MIDTRANS_IS_3DS',
+    'LOG_CHANNEL', 'FILESYSTEM_DISK',
+];
+
+foreach ($wanted as $key) {
+    $raw = getenv($key);
+    if ($raw === false && isset($_ENV[$key])) {
+        $raw = $_ENV[$key];
+    }
+    if ($raw === false || $raw === null) {
+        continue;
+    }
+
+    $value = $raw;
+
+    // "SESSION_DRIVER=file" -> "file"
+    if (str_starts_with($value, $key . '=')) {
+        $value = substr($value, strlen($key) + 1);
+    }
+
+    $value = trim($value, " \t\n\r\0\x0B\"'");
+
+    putenv("$key=$value");
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+
+    if ($key === 'APP_DEBUG') {
+        $debug = strtolower($value) === 'true';
+    }
+}
+
+// Vercel: hanya /tmp yang writable. Arahkan storage ke sana.
 $storageTmp = '/tmp/storage';
 foreach ([
     "$storageTmp/app/public",
@@ -32,33 +63,49 @@ foreach ([
         @mkdir($dir, 0777, true);
     }
 }
-
 putenv("LARAVEL_STORAGE_PATH=$storageTmp");
 $_ENV['LARAVEL_STORAGE_PATH']    = $storageTmp;
 $_SERVER['LARAVEL_STORAGE_PATH'] = $storageTmp;
 
-foreach (['APP_KEY', 'APP_ENV', 'APP_DEBUG', 'APP_URL', 'DB_CONNECTION', 'DB_DATABASE',
-          'SESSION_DRIVER', 'CACHE_STORE', 'QUEUE_CONNECTION',
-          'MIDTRANS_SERVER_KEY', 'MIDTRANS_CLIENT_KEY', 'MIDTRANS_IS_PRODUCTION',
-          'MIDTRANS_IS_SANITIZED', 'MIDTRANS_IS_3DS'] as $key) {
-    $v = getenv($key);
-    if ($v !== false) {
-        $_ENV[$key] = $v;
-        $_SERVER[$key] = $v;
-    }
+// SQLite di serverless harus berada di /tmp dan disiapkan sekali per instance.
+$dbPath = $_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite';
+if (! str_starts_with($dbPath, '/tmp/')) {
+    $dbPath = '/tmp/artisankopi.sqlite';
+    putenv("DB_DATABASE=$dbPath");
+    $_ENV['DB_DATABASE']    = $dbPath;
+    $_SERVER['DB_DATABASE'] = $dbPath;
+}
+
+if ($_ENV['DB_CONNECTION'] === 'sqlite' && ! is_file($dbPath)) {
+    @touch($dbPath);
+    $GLOBALS['__needs_migrate'] = true;
 }
 
 $base = dirname(__DIR__);
-probe("base=$base exists=" . (is_dir($base) ? 'yes' : 'no'));
-probe('autoload exists=' . (is_file("$base/vendor/autoload.php") ? 'yes' : 'no'));
-probe('bootstrap exists=' . (is_file("$base/bootstrap/app.php") ? 'yes' : 'no'));
-probe('public/index exists=' . (is_file("$base/public/index.php") ? 'yes' : 'no'));
+
+if ($debug) {
+    ini_set('display_errors', '1');
+}
 
 try {
+    if (! empty($GLOBALS['__needs_migrate'])) {
+        // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
+        $app = require "$base/bootstrap/app.php";
+        $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+        $kernel->bootstrap();
+        $kernel->call('migrate', ['--force' => true]);
+        $kernel->call('db:seed', ['--force' => true]);
+        $kernel->terminate(Illuminate\Http\Request::capture(), new Illuminate\Http\Response());
+    }
+
     require "$base/public/index.php";
 } catch (\Throwable $e) {
     @file_put_contents('/tmp/php-error.log', (string) $e, FILE_APPEND);
     header('Content-Type: text/plain; charset=UTF-8', true, 500);
-    echo "BOOTSTRAP ERROR: " . get_class($e) . "\n" . $e->getMessage() . "\n"
-       . $e->getFile() . ':' . $e->getLine() . "\n";
+    if ($debug) {
+        echo "BOOTSTRAP ERROR: " . get_class($e) . "\n" . $e->getMessage() . "\n"
+           . $e->getFile() . ':' . $e->getLine() . "\n";
+    } else {
+        echo "Aplikasi gagal dimuat.";
+    }
 }
