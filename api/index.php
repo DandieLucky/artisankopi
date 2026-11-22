@@ -4,11 +4,11 @@
  */
 
 error_reporting(E_ALL);
-ini_set('display_errors', '0');
+ini_set('display_errors', '1');
 ini_set('log_errors', '1');
 ini_set('error_log', '/tmp/php-error.log');
 
-$debug = false;
+$debug = true;
 
 /**
  * Vercel dashboard kadang menyimpan nilai env sebagai "KEY=value" utuh
@@ -83,9 +83,7 @@ if ($_ENV['DB_CONNECTION'] === 'sqlite' && ! is_file($dbPath)) {
 
 $base = dirname(__DIR__);
 
-if ($debug) {
-    ini_set('display_errors', '1');
-}
+
 
 try {
     if (! empty($GLOBALS['__needs_migrate'])) {
