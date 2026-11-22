@@ -101,6 +101,17 @@ if (isset($_GET['__diag'])) {
         if ($k === 'APP_KEY' && strlen($v) > 12) { $v = substr($v, 0, 12) . '...'; }
         echo "$k = $v\n";
     }
+    echo "-- meja (produksi) --\n";
+    try {
+        $tbl = Illuminate\Support\Facades\DB::table('restaurant_tables')->orderBy('id')->get(['id','table_number','token','is_active']);
+        foreach ($tbl as $t) {
+            echo "id={$t->id} no={$t->table_number} token={$t->token} active={$t->is_active}\n";
+        }
+        echo "total meja=" . $tbl->count() . "\n";
+        echo "total produk=" . Illuminate\Support\Facades\DB::table('products')->count() . "\n";
+    } catch (\Throwable $e) {
+        echo "DB query gagal: " . $e->getMessage() . "\n";
+    }
     echo "-- php-error.log --\n";
     echo @file_get_contents('/tmp/php-error.log') ?: '(empty)';
     echo "\n-- vendor check --\n";
