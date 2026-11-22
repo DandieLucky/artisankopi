@@ -103,12 +103,12 @@ if (isset($_GET['__diag'])) {
     }
     echo "-- meja (produksi) --\n";
     try {
-        $tbl = \Illuminate\Support\Facades\DB::table('restaurant_tables')->orderBy('id')->get(['id','table_number','token','is_active']);
-        foreach ($tbl as $t) {
-            echo "id={$t->id} no={$t->table_number} token={$t->token} active={$t->is_active}\n";
+        require_once "$base/vendor/autoload.php";
+        $db = new PDO('sqlite:' . ($_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite'));
+        foreach ($db->query("SELECT id, table_number, token, is_active FROM restaurant_tables ORDER BY id") as $t) {
+            echo "id={$t['id']} no={$t['table_number']} token={$t['token']} active={$t['is_active']}\n";
         }
-        echo "total meja=" . $tbl->count() . "\n";
-        echo "total produk=" . \Illuminate\Support\Facades\DB::table('products')->count() . "\n";
+        echo "total produk=" . $db->query("SELECT COUNT(*) c FROM products")->fetch()['c'] . "\n";
     } catch (\Throwable $e) {
         echo "DB query gagal: " . $e->getMessage() . "\n";
     }
