@@ -1,0 +1,195 @@
+@extends('layouts.app')
+@section('title', 'Pembayaran Online - Foodie Coffee')
+@section('content')
+<section class="checkout-page" style="padding: 24px 0 60px;">
+<div class="container" style="max-width:500px;margin:0 auto">
+
+    {{-- Header Info Meja --}}
+    @if($order->table_number)
+    <div class="table-pill">🪑 Meja {{ $order->table_number }}</div>
+    @endif
+
+    <div class="payment-card">
+        <div class="payment-icon">💳</div>
+        <h2>Pembayaran Online</h2>
+        <p class="payment-sub">Pesanan atas nama <strong>{{ $order->customer_name }}</strong></p>
+
+        {{-- Ringkasan Order --}}
+        <div class="payment-summary">
+            @foreach($order->items as $item)
+            <div class="pay-item">
+                <span>{{ $item->product_name }} <small>×{{ $item->quantity }}</small></span>
+                <span>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+            </div>
+            @endforeach
+            <div class="pay-total">
+                <span>Total Tagihan</span>
+                <span>{{ $order->formatted_total }}</span>
+            </div>
+        </div>
+
+        {{-- Metode Pembayaran yang Didukung --}}
+        <div class="gateway-methods-banner">
+            <span class="methods-label">Metode yang Didukung:</span>
+            <div class="methods-badges">
+                <span class="badge-method">QRIS</span>
+                <span class="badge-method">GoPay</span>
+                <span class="badge-method">ShopeePay</span>
+                <span class="badge-method">OVO / Dana</span>
+                <span class="badge-method">BCA / Mandiri / BNI VA</span>
+            </div>
+        </div>
+
+        @if($order->snap_token)
+        {{-- Satu-satunya opsi pembayaran: Midtrans Payment Gateway --}}
+        <button id="pay-button" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;font-size:1.05rem;padding:16px;">
+            💳 Bayar Sekarang
+        </button>
+
+        <div id="pay-loading" style="display:none;text-align:center;padding:14px;color:var(--text-light)">
+            ⏳ Membuka halaman pembayaran Midtrans...
+        </div>
+        @else
+        {{-- Jika API Key Midtrans belum diisi di .env --}}
+        <div class="gateway-unconfigured-notice">
+            <p>⚠️ <strong>Payment Gateway Belum Aktif</strong></p>
+            <p style="font-size:0.82rem;margin:6px 0 12px;color:var(--text-light)">
+                Masukkan <code>MIDTRANS_SERVER_KEY</code> dan <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> untuk mengaktifkan pembayaran QRIS/E-Wallet otomatis.
+            </p>
+            <a href="{{ route('checkout.finish', $order->order_number) }}?status=success" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
+                Simulasikan Pembayaran Berhasil (Dev Mode)
+            </a>
+        </div>
+        @endif
+
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+        <a href="{{ route('menu', session('table_number') ? ['table' => session('table_number')] : []) }}" style="color:var(--text-light);font-size:0.85rem">
+            ← Kembali ke Menu
+        </a>
+    </div>
+</div>
+</section>
+@endsection
+
+@section('styles')
+<style>
+.table-pill {
+    background: var(--accent);
+    color: white;
+    text-align: center;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0 auto 16px;
+    display: table;
+    box-shadow: var(--shadow);
+}
+.payment-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 24px 20px;
+    text-align: center;
+}
+.payment-icon { font-size: 2.8rem; margin-bottom: 8px; }
+.payment-card h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.payment-sub { color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px; }
+.payment-summary {
+    background: var(--warm-gray);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    text-align: left;
+}
+.pay-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(60,36,21,0.08);
+    font-size: 0.9rem;
+}
+.pay-item small { color: var(--text-light); font-size: 0.8rem; }
+.pay-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--primary);
+    margin-top: 10px;
+    padding-top: 10px;
+}
+.gateway-methods-banner {
+    background: #FFF8F0;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.methods-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.methods-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+.badge-method {
+    background: var(--white);
+    color: var(--primary);
+    border: 1px solid var(--warm-gray);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.gateway-unconfigured-notice {
+    background: #FFF3E0;
+    border: 1px solid #FFE082;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+}
+</style>
+@endsection
+
+@section('scripts')
+@if($order->snap_token)
+<script src="https://app.{{ $isProduction ? '' : 'sandbox.' }}midtrans.com/snap/snap.js" data-client-key="{{ $clientKey }}"></script>
+<script>
+document.getElementById('pay-button')?.addEventListener('click', function() {
+    this.style.display = 'none';
+    document.getElementById('pay-loading').style.display = 'block';
+
+    snap.pay('{{ $order->snap_token }}', {
+        onSuccess: function(result) {
+            window.location.href = '{{ route("checkout.finish", $order->order_number) }}?status=success';
+        },
+        onPending: function(result) {
+            window.location.href = '{{ route("checkout.finish", $order->order_number) }}?status=pending';
+        },
+        onError: function(result) {
+            document.getElementById('pay-button').style.display = 'block';
+            document.getElementById('pay-loading').style.display = 'none';
+            alert('Pembayaran gagal atau dibatalkan. Silakan coba lagi.');
+        },
+        onClose: function() {
+            document.getElementById('pay-button').style.display = 'block';
+            document.getElementById('pay-loading').style.display = 'none';
+        }
+    });
+});
+</script>
+@endif
+@endsection
