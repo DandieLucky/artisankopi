@@ -85,6 +85,29 @@ $base = dirname(__DIR__);
 
 
 
+// Diagnostik cepat: /health?__diag=1
+if (isset($_GET['__diag'])) {
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo "PHP " . PHP_VERSION . "\n";
+    echo "base exists: " . (is_dir($base) ? 'yes' : 'no') . "\n";
+    echo "autoload: " . (is_file("$base/vendor/autoload.php") ? 'yes' : 'no') . "\n";
+    echo "bootstrap: " . (is_file("$base/bootstrap/app.php") ? 'yes' : 'no') . "\n";
+    echo "public/index: " . (is_file("$base/public/index.php") ? 'yes' : 'no') . "\n";
+    echo "tmp writable: " . (is_writable('/tmp') ? 'yes' : 'no') . "\n";
+    echo "db path: " . ($_ENV['DB_DATABASE'] ?? '-') . " exists=" . (is_file($_ENV['DB_DATABASE'] ?? '') ? 'yes' : 'no') . "\n";
+    echo "-- env --\n";
+    foreach (['APP_ENV','APP_DEBUG','APP_KEY','DB_CONNECTION','DB_DATABASE','SESSION_DRIVER','CACHE_STORE'] as $k) {
+        $v = $_ENV[$k] ?? '(unset)';
+        if ($k === 'APP_KEY' && strlen($v) > 12) { $v = substr($v, 0, 12) . '...'; }
+        echo "$k = $v\n";
+    }
+    echo "-- php-error.log --\n";
+    echo @file_get_contents('/tmp/php-error.log') ?: '(empty)';
+    echo "\n-- vendor check --\n";
+    echo "framework: " . (is_dir("$base/vendor/laravel/framework") ? 'yes' : 'no') . "\n";
+    exit;
+}
+
 try {
     if (! empty($GLOBALS['__needs_migrate'])) {
         // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
