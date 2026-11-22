@@ -112,14 +112,21 @@ try {
     // Autoloader harus dimuat SEBELUM bootstrap/app.php memakai kelas framework.
     require_once "$base/vendor/autoload.php";
 
-    // bootstrap/cache/packages.php dari build lokal bisa mendaftarkan provider
-    // dev (mis. laravel/pail) yang tidak ikut ter-deploy. Hapus agar Laravel
-    // membangun ulang cache provider dari vendor yang ada.
-    foreach (["$base/bootstrap/cache/packages.php", "$base/bootstrap/cache/services.php"] as $cacheFile) {
-        if (is_file($cacheFile)) {
-            @unlink($cacheFile);
-        }
-    }
+    // bootstrap/cache/packages.php dari build lokal mendaftarkan provider dev
+    // (mis. laravel/pail) yang tidak ikut ter-deploy. Laravel membangun ulang
+    // cache ini dari vendor/composer/installed.json — yang juga dibawa dari
+    // build lokal. Jadi kita TIMPA dengan daftar provider yang memang ada.
+    $packagesManifest = [
+        'laravel/tinker' => ['providers' => ['Laravel\\Tinker\\TinkerServiceProvider']],
+        'nesbot/carbon' => ['providers' => ['Carbon\\Laravel\\ServiceProvider']],
+        'midtrans/midtrans-php' => ['providers' => []],
+    ];
+    @mkdir("$base/bootstrap/cache", 0777, true);
+    @file_put_contents(
+        "$base/bootstrap/cache/packages.php",
+        "<?php return " . var_export($packagesManifest, true) . ";"
+    );
+    @file_put_contents("$base/bootstrap/cache/services.php", "<?php return [];");
 
     if (! empty($GLOBALS['__needs_migrate'])) {
         // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
