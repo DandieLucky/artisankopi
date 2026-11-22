@@ -12,6 +12,7 @@ class Order extends Model
     protected $fillable = [
         'order_number',
         'table_number',
+        'table_id',
         'customer_name',
         'customer_phone',
         'shipping_address',
@@ -22,6 +23,7 @@ class Order extends Model
         'payment_type',
         'transaction_id',
         'payment_status',
+        'tracking_token',
     ];
 
     protected function casts(): array
