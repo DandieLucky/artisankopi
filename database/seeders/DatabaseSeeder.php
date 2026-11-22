@@ -40,7 +40,10 @@ class DatabaseSeeder extends Seeder
                 ['table_number' => (string) $i],
                 [
                     'name' => 'Meja ' . $i,
-                    'token' => 'table_' . $i . '_' . Str::random(16),
+                    // Token deterministik: setiap cold start serverless menghasilkan
+                    // DB baru di /tmp, jadi token harus stabil agar QR standee
+                    // yang sudah dicetak tetap berfungsi.
+                    'token' => 'table_' . $i . '_artisankopi2026',
                     'is_active' => true,
                     'description' => 'Area Makan Meja ' . $i,
                 ]
