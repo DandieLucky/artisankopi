@@ -109,6 +109,9 @@ if (isset($_GET['__diag'])) {
 }
 
 try {
+    // Autoloader harus dimuat SEBELUM bootstrap/app.php memakai kelas framework.
+    require_once "$base/vendor/autoload.php";
+
     if (! empty($GLOBALS['__needs_migrate'])) {
         // Boot aplikasi console untuk migrasi + seed awal (sekali per cold start).
         $app = require "$base/bootstrap/app.php";
