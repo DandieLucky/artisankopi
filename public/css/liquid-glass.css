@@ -1,0 +1,83 @@
+/* Customer storefront. The admin and print layouts use their original styles. */
+:root {
+    --glass-fill: linear-gradient(135deg, #ffffffd6, #fff8f29c 45%, #edf8fbbf);
+    --glass-edge: 1px solid #fffffff0;
+    --glass-depth: inset 0 1px 1px white, inset 1px 0 2px #fff9,
+        inset -1px -2px 3px #8a684b40, 0 8px 22px #533a321c;
+    --glass-blur: blur(18px) saturate(155%);
+    --text-light: #574c47;
+}
+body {
+    background-color: #f3e5da;
+    background-image: radial-gradient(ellipse at 4% 12%, #dfae88 0, transparent 42%),
+        radial-gradient(ellipse at 88% 26%, #abcdca 0, transparent 44%),
+        radial-gradient(ellipse at 64% 100%, #dcb4c0 0, transparent 48%),
+        linear-gradient(130deg, #f7ead7, #e6f1ee 60%, #f2dbc7);
+    background-size: 100% max(100vh, 70rem);
+    background-repeat: repeat-y;
+}
+.navbar, .filter-bar, .product-card, .category-card, .checkout-form,
+.order-summary, .cart-summary-box, .cart-table, .payment-card, .success-card,
+.auth-card, .product-detail .detail-image, .empty-cart {
+    background: var(--glass-fill);
+    border: var(--glass-edge);
+    border-radius: 24px;
+    box-shadow: var(--glass-depth);
+}
+.navbar, .filter-bar, .floating-bar-inner {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+.navbar {
+    width: min(96%, 1190px);
+    margin: 10px auto;
+    top: 8px;
+    border-radius: 32px;
+}
+.nav-brand span, .product-card .card-category { color: #834827; }
+.nav-brand svg { fill: #834827; }
+.cart-btn, .filter-btn, .qty-selector button {
+    border: var(--glass-edge);
+    border-radius: 999px;
+    background: linear-gradient(155deg, #fffffff2, #f5ded489);
+    box-shadow: var(--glass-depth);
+    color: #432e24;
+}
+.filter-bar { padding: 12px; }
+.filter-btn { flex-shrink: 0; }
+.search-box input { border-radius: 999px; background: #fffaf5dd; color: #302520; }
+.filter-btn.active, .btn-primary, .floating-bar-inner {
+    color: #fff;
+    background: linear-gradient(155deg, #785849 0%, #57392c 35%, #38251f 68%, #654b40 100%);
+    border: 1px solid #fff9;
+    box-shadow: inset 0 2px 2px #ffe8cfa6, inset 0 -2px 3px #1e100f55, 0 5px 14px #55342036;
+}
+.btn-primary, .floating-bar-btn { border-radius: 999px; }
+.btn-primary:hover, .filter-btn.active:hover { color: white; background: #513629; }
+.product-card { overflow: hidden; padding: 6px; }
+.product-card .card-image { border-radius: 18px; overflow: hidden; }
+.product-card .card-image .badge {
+    background: #35251de0;
+    color: white;
+    border: 1px solid #fff9;
+}
+.product-card .card-footer { background: transparent; }
+.menu-page-section .section-header {
+    padding: clamp(1.5rem, 4vw, 3rem) 1rem;
+    border-radius: 30px;
+    border: var(--glass-edge);
+    box-shadow: var(--glass-depth);
+    background: radial-gradient(ellipse at 12% 110%, #c5deddab, transparent 48%),
+        linear-gradient(116deg, #fffcf2e6 5%, #fff5e57a 36%, #ffffffd9 38%, #fffa 40%, #ffe9dd70 62%, #d7f1ecaa);
+}
+:focus-visible { outline: 3px solid #215f78; outline-offset: 2px; }
+@media (max-width: 650px) {
+    .navbar { margin: 6px auto; top: 5px; }
+    .navbar .container { padding-inline: 14px; }
+    .filter-bar { padding: 10px; }
+    .category-scroll-container, .search-box { max-width: 100%; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    :root { --glass-fill: #fff9f3; --glass-blur: none; }
+    .menu-page-section .section-header { background: #fff9f3; }
+}

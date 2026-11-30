@@ -8,6 +8,7 @@
     <meta name="description" content="@yield('meta_description', 'Pesan kopi dan makanan langsung dari meja Anda di Artisan Kopi')">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
 </head>
 <body>
     
