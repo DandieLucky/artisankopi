@@ -22,7 +22,7 @@ $debug = false;
  */
 $wanted = [
     'APP_NAME', 'APP_ENV', 'APP_DEBUG', 'APP_KEY', 'APP_URL',
-    'DB_CONNECTION', 'DB_DATABASE',
+    'DB_CONNECTION', 'DB_DATABASE', 'DB_URL',
     'SESSION_DRIVER', 'SESSION_LIFETIME', 'CACHE_STORE', 'QUEUE_CONNECTION',
     'MIDTRANS_SERVER_KEY', 'MIDTRANS_CLIENT_KEY', 'MIDTRANS_IS_PRODUCTION',
     'MIDTRANS_IS_SANITIZED', 'MIDTRANS_IS_3DS',
@@ -77,14 +77,22 @@ putenv("LARAVEL_STORAGE_PATH=$storageTmp");
 $_ENV['LARAVEL_STORAGE_PATH']    = $storageTmp;
 $_SERVER['LARAVEL_STORAGE_PATH'] = $storageTmp;
 
-// SQLite wajib berada di /tmp.
-$dbPath = $_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite';
-if (! str_starts_with($dbPath, '/tmp/')) {
-    $dbPath = '/tmp/artisankopi.sqlite';
+// Laravel generates its package and service manifests at runtime.
+foreach (['APP_PACKAGES_CACHE' => 'packages.php', 'APP_SERVICES_CACHE' => 'services.php'] as $key => $file) {
+    $path = "$storageTmp/framework/cache/$file";
+    putenv("$key=$path");
+    $_ENV[$key] = $_SERVER[$key] = $path;
 }
-putenv("DB_DATABASE=$dbPath");
-$_ENV['DB_DATABASE']    = $dbPath;
-$_SERVER['DB_DATABASE'] = $dbPath;
+
+// SQLite wajib berada di /tmp.
+if (($_ENV['DB_CONNECTION'] ?? 'sqlite') === 'sqlite') {
+    $dbPath = $_ENV['DB_DATABASE'] ?? '/tmp/artisankopi.sqlite';
+    if (! str_starts_with($dbPath, '/tmp/')) {
+        $dbPath = '/tmp/artisankopi.sqlite';
+    }
+    putenv("DB_DATABASE=$dbPath");
+    $_ENV['DB_DATABASE'] = $_SERVER['DB_DATABASE'] = $dbPath;
+}
 
 $needsMigrate = false;
 if (($_ENV['DB_CONNECTION'] ?? 'sqlite') === 'sqlite' && ! is_file($dbPath)) {
@@ -103,9 +111,12 @@ try {
         $app = require "$base/bootstrap/app.php";
         $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
         $kernel->bootstrap();
-        $kernel->call('migrate', ['--force' => true]);
-        $kernel->call('db:seed', ['--force' => true]);
-        $kernel->terminate(Illuminate\Http\Request::capture(), new Illuminate\Http\Response());
+        if ($kernel->call('migrate', ['--force' => true]) !== 0 ||
+            $kernel->call('db:seed', ['--force' => true]) !== 0) {
+            throw new RuntimeException('SQLite initialization failed.');
+        }
+        $app->handleRequest(Illuminate\Http\Request::capture());
+        return;
     }
 
     require "$base/public/index.php";
