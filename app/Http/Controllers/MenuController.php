@@ -30,6 +30,13 @@ class MenuController extends Controller
             ]);
         }
 
+        if ($request->filled('product')) {
+            return redirect()->route('product.show', $request->string('product')->toString());
+        }
+        if ($request->query('open') === 'cart') {
+            return redirect()->route('cart.index');
+        }
+
         $tableNumber = session('table_number');
         $categories = Category::all();
 
@@ -49,6 +56,19 @@ class MenuController extends Controller
     }
 
     
+
+    public function catalog()
+    {
+        $products = Product::where('is_active', true)->with('category')->orderBy('id')->get();
+        return response()->json($products->map(fn (Product $product) => [
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'category' => $product->category->name,
+            'description' => $product->description,
+            'price' => $product->price,
+            'image' => $product->image_url,
+        ]))->header('Access-Control-Allow-Origin', 'https://dandielucky.github.io');
+    }
 
     public function show($slug)
     {

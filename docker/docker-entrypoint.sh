@@ -14,10 +14,18 @@ chmod -R 775 storage bootstrap/cache
 
 # Jalankan migrasi database saat startup jika database telah terhubung
 echo "Checking database connection & running migrations..."
-php artisan migrate --force --isolated || echo "Warning: Migration failed or skipped. Continuing startup..."
+# Render generates an opaque random secret; Laravel needs a 32-byte key.
+if [[ -n "${RENDER_EXTERNAL_URL:-}" ]]; then
+    export APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}"
+    if [[ "$APP_KEY" != base64:* ]]; then
+        export APP_KEY="$(php -r 'echo "base64:".base64_encode(hash("sha256", getenv("APP_KEY"), true));')"
+    fi
+fi
+php artisan migrate --force
 
 # Jalankan seeder idempotent agar data meja, kategori, dan produk awal tersedia
-php artisan db:seed --force || echo "Warning: Seeder skipped."
+php artisan db:seed --force
+php artisan storage:link
 
 # Optimasi cache untuk environment produksi
 if [ "$APP_ENV" = "production" ]; then

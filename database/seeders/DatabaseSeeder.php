@@ -14,25 +14,23 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin user
-        User::firstOrCreate(
-            ['email' => 'admin@artisankopi.com'],
-            [
+        $production = app()->environment('production');
+        $password = env('ADMIN_INITIAL_PASSWORD');
+        if ($production && !$password && !User::where('role', 'admin')->exists()) {
+            throw new \RuntimeException('Set ADMIN_INITIAL_PASSWORD before the first deployment.');
+        }
+        if (!$production || $password) {
+            User::firstOrCreate(['email' => 'admin@artisankopi.com'], [
                 'name' => 'Admin Artisan Kopi',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($password ?: 'password'),
                 'role' => 'admin',
-            ]
-        );
-
-        // Keep legacy admin login working as fallback
-        User::firstOrCreate(
-            ['email' => 'admin@foodie.com'],
-            [
-                'name' => 'Admin Foodie',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
-            ]
-        );
+            ]);
+        }
+        if (!$production) {
+            User::firstOrCreate(['email' => 'admin@foodie.com'], [
+                'name' => 'Admin Foodie', 'role' => 'admin', 'password' => Hash::make('password'),
+            ]);
+        }
 
         // Buat 6 Meja Awal dengan Token Unik
         for ($i = 1; $i <= 6; $i++) {

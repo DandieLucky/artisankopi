@@ -27,7 +27,7 @@ Route::get('/health', function () {
         'status'    => 'ok',
         'database'  => $dbStatus,
         'timestamp' => now()->toIso8601String(),
-    ]);
+    ], $dbStatus === 'connected' ? 200 : 503);
 })->name('health');
 
 // Root → redirect ke menu (dengan table token jika ada)
@@ -35,6 +35,16 @@ Route::get('/', function () {
     return redirect()->route('menu', request()->only('table'));
 })->name('home');
 
+Route::get('/images/uploads/{filename}', function (string $filename) {
+    $photo = DB::table('product_photos')->where('filename', $filename)->first();
+    abort_unless($photo, 404);
+    return response(base64_decode($photo->encoded), 200, [
+        'Content-Type' => $photo->mime, 'Cache-Control' => 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+})->where('filename', '[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)');
+
+Route::get('/catalog', [MenuController::class, 'catalog']);
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
 Route::get('/menu/{slug}', [MenuController::class, 'show'])->name('product.show');
 

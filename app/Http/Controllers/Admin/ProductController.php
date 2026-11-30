@@ -8,6 +8,8 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 
 class ProductController extends Controller
 {
@@ -54,7 +56,7 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('products', 'public');
+            $data['image_path'] = $this->saveImage($request->file('image'));
         }
 
         Product::create($data);
@@ -87,13 +89,14 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
 
         if ($request->hasFile('image')) {
-            if ($product->image_path && !str_starts_with($product->image_path, 'images/')) {
-                Storage::disk('public')->delete($product->image_path);
-            }
-            $data['image_path'] = $request->file('image')->store('products', 'public');
+            $data['image_path'] = $this->saveImage($request->file('image'));
         }
 
+        $oldImage = $product->image_path;
         $product->update($data);
+        if (isset($data['image_path'])) {
+            $this->deleteImage($oldImage);
+        }
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Produk berhasil diperbarui!');
@@ -101,13 +104,33 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        if ($product->image_path && !str_starts_with($product->image_path, 'images/')) {
-            Storage::disk('public')->delete($product->image_path);
-        }
-
+        $oldImage = $product->image_path;
         $product->delete();
+        $this->deleteImage($oldImage);
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Produk berhasil dihapus!');
+    }
+
+    private function saveImage(UploadedFile $file): string
+    {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            return $file->store('products', 'public');
+        }
+        $filename = $file->hashName();
+        DB::table('product_photos')->insert([
+            'filename' => $filename, 'mime' => $file->getMimeType(),
+            'encoded' => base64_encode($file->getContent()),
+        ]);
+        return 'images/uploads/'.$filename;
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path && str_starts_with($path, 'images/uploads/')) {
+            DB::table('product_photos')->where('filename', basename($path))->delete();
+        } elseif ($path && str_starts_with($path, 'products/')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

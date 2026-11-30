@@ -220,7 +220,7 @@ class CheckoutController extends Controller
                 $midtransStatus = Transaction::status($order->order_number);
 
                 if (in_array($midtransStatus->transaction_status, ['capture', 'settlement'])) {
-                    if ($midtransStatus->fraud_status ?? 'accept' !== 'challenge') {
+                    if (($midtransStatus->fraud_status ?? 'accept') === 'accept') {
                         $order->update([
                             'payment_status' => 'paid',
                             'payment_type'   => $midtransStatus->payment_type ?? 'midtrans',
@@ -240,6 +240,7 @@ class CheckoutController extends Controller
     /** Simulasi Pembayaran untuk Demo / Offline Testing */
     public function simulatePayment($orderNumber)
     {
+        abort_if(config('midtrans.is_production') || filled(config('midtrans.server_key')), 403);
         $order = Order::where('order_number', $orderNumber)->firstOrFail();
 
         if ($order->payment_status !== 'paid') {
@@ -266,6 +267,7 @@ class CheckoutController extends Controller
         $this->setupMidtrans();
         $serverKey = config('midtrans.server_key');
 
+        abort_unless(filled($serverKey), 503);
         $payload = $request->all();
         $orderNumber = $payload['order_id'] ?? null;
         $statusCode  = $payload['status_code'] ?? null;
