@@ -12,7 +12,7 @@
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-ini_set('error_log', '/tmp/php-error.log');
+ini_set('error_log', '/dev/stderr');
 
 $debug = false;
 
@@ -110,7 +110,11 @@ try {
 
     require "$base/public/index.php";
 } catch (\Throwable $e) {
-    @file_put_contents('/tmp/php-error.log', (string) $e, FILE_APPEND);
+    // Keep request data and credentials out of both the response and runtime logs.
+    error_log(sprintf(
+        'Laravel bootstrap failed: %s (code %s) at %s:%d',
+        get_class($e), $e->getCode(), basename($e->getFile()), $e->getLine()
+    ));
     header('Content-Type: text/plain; charset=UTF-8', true, 500);
     if ($debug) {
         echo "BOOTSTRAP ERROR: " . get_class($e) . "\n" . $e->getMessage() . "\n"
