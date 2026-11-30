@@ -23,6 +23,10 @@
                 <div class="table-badge"><x-icon name="chair" :size="15" /> Meja {{ session('table_number') }}</div>
                 @endif
 
+                <a href="{{ route('track.form') }}" class="track-nav-btn" title="Lacak Pesanan" aria-label="Lacak Pesanan">
+                    <x-icon name="clock" :size="19" />
+                </a>
+
                 <a href="{{ route('cart.index') }}" class="cart-btn" id="cartBtn" aria-label="Keranjang">
                     <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/></svg>
                     <span class="cart-badge" id="cartBadge">0</span>

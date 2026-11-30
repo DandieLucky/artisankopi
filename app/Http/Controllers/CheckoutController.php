@@ -376,9 +376,39 @@ class CheckoutController extends Controller
             ->first();
 
         if (!$order) {
+            if ($request->expectsJson()) {
+                return response()->json(['found' => false, 'message' => 'Kode pesanan tidak ditemukan.'], 404);
+            }
+
             return back()->with('error', 'Kode pesanan atau token tracking tidak ditemukan. Periksa kembali struk/pesanan Anda.')->withInput();
         }
 
+        // Pemanggilan dari tombol "Cek Status" / auto-refresh: cukup kembalikan
+        // status terkini sebagai JSON, tanpa merender halaman penuh.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'found'          => true,
+                'order_number'   => $order->order_number,
+                'status'         => $order->status,
+                'payment_status' => $order->payment_status,
+                'status_label'   => $this->statusLabel($order->status),
+                'updated_at'     => $order->updated_at?->toIso8601String(),
+                'table_number'   => $order->table_number,
+            ]);
+        }
+
         return view('track-order', compact('order'));
+    }
+
+    private function statusLabel(?string $status): string
+    {
+        return match ($status) {
+            'pending'    => 'Menunggu',
+            'processing' => 'Diproses',
+            'ready'      => 'Siap Disajikan',
+            'completed'  => 'Selesai',
+            'cancelled'  => 'Dibatalkan',
+            default      => ucfirst((string) $status),
+        };
     }
 }

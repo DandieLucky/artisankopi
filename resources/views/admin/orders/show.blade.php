@@ -70,7 +70,7 @@
 
 <h2 style="margin-bottom: 16px;"><x-icon name="cup" :size="18" /> Item Pesanan</h2>
 <div style="background: var(--white); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; margin-bottom: 30px;">
-    <table class="admin-table" style="width: 100%;">
+    <div class="admin-table-wrap"><table class="admin-table" style="width: 100%;">
         <thead>
             <tr>
                 <th>Produk</th>
@@ -98,6 +98,6 @@
             <td style="text-align: right; font-size: 1.15rem; color: #6F4E37;"><strong>{{ $order->formatted_total }}</strong></td>
         </tr>
         </tbody>
-    </table>
+    </table></div>
 </div>
 @endsection

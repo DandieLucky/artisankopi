@@ -16,7 +16,7 @@
     </div>
 </div>
 
-<div style="background: var(--white); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto;">
+<div style="background: var(--white); border-radius: 12px; box-shadow: var(--shadow);" class="admin-table-wrap">
     <table class="admin-table" style="width: 100%;">
         <thead>
             <tr>

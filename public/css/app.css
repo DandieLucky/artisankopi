@@ -1480,8 +1480,10 @@ img {
         grid-template-columns: 1fr
     }
 
-    .admin-sidebar {
-        display: none
+    /* Sidebar disembunyikan hanya di tablet (769-992px);
+       di <=768px drawer geser dari layouts/admin.blade.php yang mengambil alih. */
+    @media (min-width: 769px) {
+        .admin-sidebar { display: none; }
     }
 
     .footer-grid {
@@ -1864,4 +1866,35 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
     .live-dot { animation: none }
+}
+
+/* Tombol lacak pesanan di navbar (ikon jam) */
+.track-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--warm-gray);
+    color: var(--primary);
+    transition: var(--transition);
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.track-nav-btn:hover {
+    background: var(--accent-light);
+    transform: rotate(-12deg);
+}
+
+.track-nav-btn .ico {
+    width: 19px;
+    height: 19px;
+}
+
+/* Tombol refresh di halaman tracking: denyut halus saat menunggu */
+#trackRefreshBtn:disabled {
+    opacity: 0.7;
+    cursor: wait;
 }

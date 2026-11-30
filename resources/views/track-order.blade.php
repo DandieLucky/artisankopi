@@ -38,6 +38,7 @@
 
             <div style="padding: 28px;">
                 {{-- Status Progress Bar Timeline --}}
+                @php $currentStatus = $order->status; @endphp
                 @if($order->status === 'cancelled')
                     <div style="background: #FEE2E2; border-left: 4px solid #DC2626; padding: 14px 18px; border-radius: 6px; margin-bottom: 24px; color: #991B1B;">
                         <strong>Pesanan Dibatalkan</strong>
@@ -54,7 +55,7 @@
                         $currentStep = $steps[$order->status]['step'] ?? 1;
                     @endphp
 
-                    <div style="margin-bottom: 30px;">
+                    <div class="track-status-label" data-status="{{ $order->status }}" style="margin-bottom: 30px;">
                         <div style="display: flex; justify-content: space-between; position: relative; margin-bottom: 12px;">
                             <div style="position: absolute; top: 14px; left: 20px; right: 20px; height: 3px; background: #E5E7EB; z-index: 1;"></div>
                             <div style="position: absolute; top: 14px; left: 20px; width: {{ ($currentStep - 1) * 33.3 }}%; height: 3px; background: #6F4E37; z-index: 1; transition: width 0.3s ease;"></div>
@@ -88,7 +89,7 @@
                             @if($order->payment_status === 'paid')
                                 <span style="color: #065F46; display:inline-flex; align-items:center; gap:4px;"><x-icon name="check" :size="14" /> Lunas</span>
                             @else
-                                <span style="color: #D97706;">⏳ Menunggu Pembayaran</span>
+                                <span style="color: #D97706; display:inline-flex; align-items:center; gap:4px;"><x-icon name="clock" :size="14" /> Menunggu Pembayaran</span>
                             @endif
                         </p>
                     </div>
@@ -122,10 +123,15 @@
                     </tbody>
                 </table>
 
-                <div style="text-align: center; margin-top: 20px;">
+                <div style="text-align: center; margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
                     <a href="{{ route('menu', session('table_token') ? ['table' => session('table_token')] : (session('table_number') ? ['table' => session('table_number')] : [])) }}" class="btn btn-outline">
                         ← Tambah Pesanan Lain
                     </a>
+                    @unless($order->status === 'completed' || $order->status === 'cancelled')
+                    <button type="button" class="btn btn-primary" onclick="refreshTrack()" id="trackRefreshBtn">
+                        <x-icon name="refresh" :size="15" /> Cek Status Terbaru
+                    </button>
+                    @endunless
                 </div>
             </div>
         </div>
@@ -133,4 +139,63 @@
     @endif
 </div>
 </section>
+
+@yield('scripts')
 @endsection
+
+@push('scripts')
+@if(isset($order) && $order->status !== 'completed' && $order->status !== 'cancelled')
+<script>
+(function () {
+    const CODE = @json($order->tracking_token ?: $order->order_number);
+    const btn = document.getElementById('trackRefreshBtn');
+
+    async function refreshTrack() {
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = 'Memeriksa…';
+        }
+        try {
+            const res = await fetch('{{ route('track.result') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ order_number: CODE })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+
+            // Halaman menampilkan status dari database saat ini —
+            // jika berubah, reload supaya timeline ikut update.
+            const badgeNow = document.querySelector('.track-status-label');
+            if (data.status && badgeNow && badgeNow.dataset.status !== data.status) {
+                window.location.reload();
+                return;
+            }
+            if (data.payment_status_changed) {
+                window.location.reload();
+                return;
+            }
+            if (btn) btn.innerHTML = '<x-icon name="check" :size="15" /> Status terbaru';
+        } catch (e) {
+            if (btn) btn.innerHTML = 'Gagal — coba lagi';
+        } finally {
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<x-icon name="refresh" :size="15" /> Cek Status Terbaru';
+                }
+            }, 2000);
+        }
+    }
+    window.refreshTrack = refreshTrack;
+    // Auto-check tiap 20 detik
+    setInterval(refreshTrack, 20000);
+})();
+</script>
+@endif
+@endpush

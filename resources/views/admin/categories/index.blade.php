@@ -2,7 +2,7 @@
 @section('title', 'Categories - Admin')
 @section('content')
 <div class="admin-header"><h1>Categories</h1><a href="{{ route('admin.categories.create') }}" class="btn btn-primary">+ Add Category</a></div>
-<table class="admin-table">
+<div class="admin-table-wrap"><table class="admin-table">
     <thead><tr><th>Name</th><th>Slug</th><th>Products</th><th>Actions</th></tr></thead>
     <tbody>
     @foreach($categories as $c)
@@ -17,5 +17,5 @@
     </tr>
     @endforeach
     </tbody>
-</table>
+</table></div>
 @endsection
