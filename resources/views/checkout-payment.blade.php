@@ -49,6 +49,13 @@
         <div id="pay-loading" style="display:none;text-align:center;padding:14px;color:var(--text-light)">
             ⏳ Membuka halaman pembayaran Midtrans...
         </div>
+        @elseif($order->payment_status === 'paid')
+        <div class="gateway-unconfigured-notice" style="background: rgba(47,107,79,0.08); border: 1px solid rgba(47,107,79,0.26); padding: 18px; border-radius: 10px; text-align: center;">
+            <p style="margin: 0 0 6px; font-weight: 600; color: #235440;">Pesanan ini sudah dibayar</p>
+            <p style="font-size:0.82rem;margin:0;color:var(--text-light); line-height: 1.4;">
+                Tidak perlu melakukan pembayaran lagi. Pesanan sedang diproses barista.
+            </p>
+        </div>
         @elseif($hasRealMidtrans)
         {{-- Kunci Midtrans ADA, tapi token gagal dibuat (mis. timeout saat checkout) --}}
         <div class="gateway-unconfigured-notice" style="background: rgba(246,244,241,0.6); border: 1px dashed var(--accent-line); padding: 18px; border-radius: 10px; text-align: center;">
