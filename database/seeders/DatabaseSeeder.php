@@ -17,10 +17,11 @@ class DatabaseSeeder extends Seeder
         $production = app()->environment('production');
         $password = env('ADMIN_INITIAL_PASSWORD');
         if ($production && !$password && !User::where('role', 'admin')->exists()) {
-            // Auto-generate admin password agar deployment tetap berjalan tanpa env;
-            // password dicetak sekali ke stderr (terbaca di Vercel Runtime Logs).
-            $password = Str::random(20);
-            error_log('[artisankopi] Generated admin password (set ADMIN_INITIAL_PASSWORD to override): ' . $password);
+            // Fallback demo: password default 'password' (dokumentasi README),
+            // supaya panel admin tetap bisa diakses di deployment tanpa env.
+            // Untuk produksi nyata: set ADMIN_INITIAL_PASSWORD di dashboard Vercel.
+            $password = 'password';
+            error_log('[artisankopi] ADMIN_INITIAL_PASSWORD kosong; memakai password demo default.');
         }
         if (!$production || $password) {
             User::firstOrCreate(['email' => 'admin@artisankopi.com'], [
