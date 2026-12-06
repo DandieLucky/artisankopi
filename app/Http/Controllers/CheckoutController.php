@@ -144,33 +144,7 @@ class CheckoutController extends Controller
             $snapToken = null;
 
             if (!empty($serverKey) && !str_contains($serverKey, 'XXXXXXXXXXXXXXXXXXXXXXXX')) {
-                try {
-                    $this->setupMidtrans();
-
-                    $itemDetails = $order->items->map(fn($item) => [
-                        'id'       => (string) $item->product_id,
-                        'price'    => (int) $item->product_price,
-                        'quantity' => (int) $item->quantity,
-                        'name'     => substr($item->product_name, 0, 50),
-                    ])->toArray();
-
-                    $params = [
-                        'transaction_details' => [
-                            'order_id'     => $order->order_number,
-                            'gross_amount' => (int) $total,
-                        ],
-                        'item_details'     => $itemDetails,
-                        'customer_details' => [
-                            'first_name' => $order->customer_name,
-                        ],
-                        'custom_field1'    => 'Meja ' . $order->table_number,
-                    ];
-
-                    $snapToken = Snap::getSnapToken($params);
-                } catch (\Exception $midtransEx) {
-                    Log::warning('Midtrans Snap Generation: ' . $midtransEx->getMessage());
-                    $snapToken = null;
-                }
+                $snapToken = $this->generateSnapToken($order);
             }
 
             if ($snapToken) {
@@ -200,7 +174,53 @@ class CheckoutController extends Controller
         $hasRealMidtrans = !empty(config('midtrans.server_key'))
             && !str_contains(config('midtrans.server_key'), 'XXXXXXXXXXXXXXXXXXXXXXXX');
 
+        // Token dibuat saat checkout. Kalau panggilan ke Midtrans saat itu gagal
+        // (timeout / jaringan), token tidak tersimpan dan order akan jatuh ke
+        // Mode Demo selamanya. Jadi buat ulang di sini bila belum ada — untuk
+        // order yang memang belum lunas.
+        if ($hasRealMidtrans && empty($order->snap_token) && $order->payment_status !== 'paid') {
+            $order->snap_token = $this->generateSnapToken($order);
+            if ($order->snap_token) {
+                $order->save();
+            }
+        }
+
         return view('checkout-payment', compact('order', 'clientKey', 'isProduction', 'hasRealMidtrans'));
+    }
+
+    /**
+     * Buat Snap token untuk sebuah order. Mengembalikan null bila gagal,
+     * tanpa melempar exception ke pemanggil.
+     */
+    private function generateSnapToken(Order $order): ?string
+    {
+        try {
+            $this->setupMidtrans();
+
+            $itemDetails = $order->items->map(fn($item) => [
+                'id'       => (string) $item->product_id,
+                'price'    => (int) $item->product_price,
+                'quantity' => (int) $item->quantity,
+                'name'     => substr($item->product_name, 0, 50),
+            ])->toArray();
+
+            $params = [
+                'transaction_details' => [
+                    'order_id'     => $order->order_number,
+                    'gross_amount' => (int) $order->total_amount,
+                ],
+                'item_details'     => $itemDetails,
+                'customer_details' => [
+                    'first_name' => $order->customer_name,
+                ],
+                'custom_field1'    => 'Meja ' . $order->table_number,
+            ];
+
+            return Snap::getSnapToken($params);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans Snap Generation: ' . $e->getMessage());
+            return null;
+        }
     }
 
     /**
@@ -217,7 +237,8 @@ class CheckoutController extends Controller
         if (!empty($serverKey) && !str_contains($serverKey, 'XXXXXXXXXXXXXXXXXXXXXXXX')) {
             try {
                 $this->setupMidtrans();
-                $midtransStatus = Transaction::status($order->order_number);
+                // Transaction::status() bertipe mixed menurut SDK; normalisasi ke object.
+                $midtransStatus = (object) Transaction::status($order->order_number);
 
                 if (in_array($midtransStatus->transaction_status, ['capture', 'settlement'])) {
                     if (($midtransStatus->fraud_status ?? 'accept') === 'accept') {

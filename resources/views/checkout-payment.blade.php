@@ -49,6 +49,17 @@
         <div id="pay-loading" style="display:none;text-align:center;padding:14px;color:var(--text-light)">
             ⏳ Membuka halaman pembayaran Midtrans...
         </div>
+        @elseif($hasRealMidtrans)
+        {{-- Kunci Midtrans ADA, tapi token gagal dibuat (mis. timeout saat checkout) --}}
+        <div class="gateway-unconfigured-notice" style="background: rgba(246,244,241,0.6); border: 1px dashed var(--accent-line); padding: 18px; border-radius: 10px; text-align: center;">
+            <p style="margin: 0 0 6px; font-weight: 600; color: #92400E;">Gagal menyiapkan pembayaran</p>
+            <p style="font-size:0.82rem;margin:0 0 14px;color:var(--text-light); line-height: 1.4;">
+                Koneksi ke Midtrans terputus saat menyiapkan transaksi ini. Coba muat ulang halaman beberapa saat lagi.
+            </p>
+            <a href="{{ route('checkout.payment', $order->order_number) }}" class="btn btn-primary btn-sm" style="width:100%;justify-content:center; padding: 12px;">
+                Coba Lagi
+            </a>
+        </div>
         @else
         {{-- Jika API Key Midtrans belum diisi di .env --}}
         <div class="gateway-unconfigured-notice" style="background: rgba(246,244,241,0.6); border: 1px dashed var(--accent-line); padding: 18px; border-radius: 10px; text-align: center;">
