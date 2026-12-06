@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Classic Americano",
+    "description": "Bold espresso diluted with hot water for a smooth, full-bodied cup.",
+    "price": 28000,
+    "category": "Espresso",
+    "image": "images/products/01-classic-americano.jpg",
+    "slug": "classic-americano"
+  },
+  {
+    "name": "Caramel Latte",
+    "description": "Silky steamed milk meets rich espresso, sweetened with house-made caramel syrup.",
+    "price": 35000,
+    "category": "Espresso",
+    "image": null,
+    "slug": "caramel-latte"
+  },
+  {
+    "name": "Vanilla Cappuccino",
+    "description": "A perfect balance of espresso, steamed milk, and thick foam with Madagascar vanilla.",
+    "price": 33000,
+    "category": "Espresso",
+    "image": null,
+    "slug": "vanilla-cappuccino"
+  },
+  {
+    "name": "Hazelnut Mocha",
+    "description": "Rich chocolate meets nutty hazelnut in this indulgent espresso drink.",
+    "price": 38000,
+    "category": "Espresso",
+    "image": null,
+    "slug": "hazelnut-mocha"
+  },
+  {
+    "name": "Iced Spanish Latte",
+    "description": "A refreshing blend of espresso and sweetened condensed milk over ice.",
+    "price": 32000,
+    "category": "Espresso",
+    "image": "images/products/05-iced-spanish-latte.jpg",
+    "slug": "iced-spanish-latte"
+  },
+  {
+    "name": "Double Shot Espresso",
+    "description": "Two shots of our signature espresso blend for the ultimate caffeine kick.",
+    "price": 25000,
+    "category": "Espresso",
+    "image": null,
+    "slug": "double-shot-espresso"
+  },
+  {
+    "name": "V60 Ethiopia Yirgacheffe",
+    "description": "Light-bodied with floral and citrus notes via Hario V60.",
+    "price": 35000,
+    "category": "Manual Brew",
+    "image": null,
+    "slug": "v60-ethiopia-yirgacheffe"
+  },
+  {
+    "name": "French Press Sumatra",
+    "description": "Full-bodied with earthy, herbal notes from the French Press method.",
+    "price": 32000,
+    "category": "Manual Brew",
+    "image": null,
+    "slug": "french-press-sumatra"
+  },
+  {
+    "name": "Matcha Latte",
+    "description": "Premium ceremonial grade matcha whisked with steamed milk.",
+    "price": 35000,
+    "category": "Non-Coffee",
+    "image": "images/products/09-matcha-latte.jpg",
+    "slug": "matcha-latte"
+  },
+  {
+    "name": "Chocolate Frappe",
+    "description": "Blended Belgian chocolate with ice and whipped cream.",
+    "price": 38000,
+    "category": "Non-Coffee",
+    "image": null,
+    "slug": "chocolate-frappe"
+  },
+  {
+    "name": "Single Origin Gayo",
+    "description": "From the highlands of Aceh, complex fruity notes with wine-like body. 250g.",
+    "price": 85000,
+    "category": "Coffee Beans",
+    "image": null,
+    "slug": "single-origin-gayo"
+  },
+  {
+    "name": "Kopi Luwak 100g",
+    "description": "The world's most exclusive coffee. Smooth with caramel hints.",
+    "price": 350000,
+    "category": "Coffee Beans",
+    "image": null,
+    "slug": "kopi-luwak-100g"
+  }
+]

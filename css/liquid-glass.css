@@ -1,0 +1,937 @@
+/* ==========================================================================
+   Artisan Kopi — Liquid Glass (Apple-style material) + coffee ambient
+   Dimuat SETELAH app.css: lapisan ini yang menentukan tampilan akhir.
+   Prinsip: satu keluarga warna (kopi), tipografi SF Pro, glass sebagai material.
+   ========================================================================== */
+
+:root {
+    /* --- Aksen: satu keluarga kopi --------------------------------------- */
+    --primary: #241C18;
+    --primary-light: #33281F;
+    --accent: #8A5A3B;
+    --accent-hover: #74492D;
+    --accent-strong: #5E3A22;
+    --accent-soft: rgba(138, 90, 59, 0.12);
+    --accent-line: rgba(138, 90, 59, 0.26);
+
+    --cream: #F5EFE7;
+    --warm-gray: #E9DFD3;
+    --dark: #17130F;
+    --text: #211C18;
+    --text-light: #6B6058;
+    --white: #FFFFFF;
+
+    --success: #2F6B4F;
+    --danger: #A33A32;
+    --warning: #9A6B21;
+
+    /* --- Tipografi: SF Pro (stack native Apple, tanpa webfont) ----------- */
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+        'Helvetica Neue', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-display: var(--font-sans);
+    --font-brand: var(--font-sans);
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+
+    /* --- Material glass: Apple liquid glass ------------------------------ */
+    --glass-fill: linear-gradient(
+        152deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 250, 244, 0.40) 46%,
+        rgba(255, 255, 255, 0.56) 100%
+    );
+    --glass-fill-hover: linear-gradient(
+        152deg,
+        rgba(255, 255, 255, 0.76) 0%,
+        rgba(255, 248, 240, 0.54) 46%,
+        rgba(255, 255, 255, 0.68) 100%
+    );
+    --glass-fill-strong: linear-gradient(
+        152deg,
+        rgba(255, 255, 255, 0.80) 0%,
+        rgba(255, 250, 245, 0.64) 50%,
+        rgba(255, 255, 255, 0.74) 100%
+    );
+    --glass-blur: blur(30px) saturate(185%);
+    --glass-blur-sm: blur(18px) saturate(165%);
+    --glass-edge: 1px solid rgba(255, 255, 255, 0.72);
+    --glass-edge-quiet: 1px solid rgba(255, 255, 255, 0.52);
+
+    /* Rim light atas + bayangan hangat bawah = ciri material Apple */
+    --glass-depth:
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(120, 80, 50, 0.10),
+        0 1px 1px rgba(80, 50, 30, 0.04),
+        0 10px 28px -10px rgba(80, 50, 30, 0.22);
+    --glass-depth-hover:
+        inset 0 1px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -1px 3px rgba(120, 80, 50, 0.12),
+        0 2px 4px rgba(80, 50, 30, 0.05),
+        0 18px 42px -12px rgba(80, 50, 30, 0.28);
+
+    --shadow-xs: 0 1px 2px rgba(80, 50, 30, 0.06);
+    --shadow-sm: 0 1px 2px rgba(80, 50, 30, 0.05), 0 6px 16px -10px rgba(80, 50, 30, 0.20);
+    --shadow: 0 2px 6px rgba(80, 50, 30, 0.06), 0 14px 34px -16px rgba(80, 50, 30, 0.26);
+    --shadow-lg: 0 4px 10px rgba(80, 50, 30, 0.07), 0 24px 50px -20px rgba(80, 50, 30, 0.32);
+
+    --surface: var(--glass-fill);
+    --surface-solid: rgba(255, 255, 255, 0.78);
+    --surface-sunken: rgba(245, 239, 231, 0.62);
+    --surface-hover: var(--glass-fill-hover);
+
+    --line: rgba(36, 28, 24, 0.10);
+    --line-strong: rgba(36, 28, 24, 0.16);
+
+    --radius: 16px;
+    --radius-sm: 11px;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+
+    --transition: background-color 0.2s ease, border-color 0.2s ease,
+        box-shadow 0.24s ease, color 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Ambient kopi: cahaya hangat di balik kaca. Ini yang membuat glass terbaca.
+   ========================================================================== */
+html { background-color: var(--cream); }
+
+body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'liga' 1, 'kern' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color: var(--text);
+    background-color: var(--cream);
+    background-image:
+        radial-gradient(ellipse 1100px 640px at 8% -6%, rgba(160, 105, 60, 0.20), transparent 62%),
+        radial-gradient(ellipse 880px 520px at 94% 6%, rgba(122, 78, 48, 0.13), transparent 60%),
+        radial-gradient(ellipse 920px 620px at 78% 96%, rgba(186, 138, 92, 0.16), transparent 64%),
+        radial-gradient(ellipse 700px 480px at 22% 88%, rgba(138, 90, 59, 0.10), transparent 62%),
+        linear-gradient(162deg, #FAF5EE 0%, #F1E7DB 52%, #F6EEE2 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    color: var(--primary);
+    font-weight: 640;
+    letter-spacing: -0.022em;
+}
+
+h1 { letter-spacing: -0.034em; font-weight: 680; }
+h2 { letter-spacing: -0.028em; }
+
+/* ==========================================================================
+   Material glass — dipakai di semua permukaan, termasuk kartu.
+   ========================================================================== */
+.navbar,
+.filter-bar,
+.product-card,
+.category-card,
+.checkout-form,
+.order-summary,
+.cart-summary-box,
+.cart-table,
+.cart-card-item,
+.payment-card,
+.success-card,
+.auth-card,
+.empty-cart,
+.table-banner-card,
+.stat-card,
+.admin-table,
+.admin-form,
+.product-detail .detail-image,
+.track-card {
+    background: var(--glass-fill);
+    border: var(--glass-edge);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-depth);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                background 0.3s ease,
+                border-color 0.3s ease;
+}
+
+.product-card:hover,
+.category-card:hover,
+.stat-card:hover {
+    background: var(--glass-fill-hover);
+    border-color: rgba(255, 255, 255, 0.9);
+    transform: translateY(-3px);
+    box-shadow: var(--glass-depth-hover);
+}
+
+/* Sheen: kilau melengkung khas liquid glass, bukan gradient datar */
+.navbar::after,
+.product-card::after,
+.category-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+        128deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 26%,
+        rgba(255, 255, 255, 0) 74%,
+        rgba(255, 255, 255, 0.22) 100%
+    );
+    opacity: 0.85;
+    z-index: 2;
+}
+
+.navbar,
+.product-card,
+.category-card { position: relative; }
+
+/* ==========================================================================
+   Navigasi
+   ========================================================================== */
+.navbar {
+    width: min(96%, 1140px);
+    margin: 14px auto;
+    top: 12px;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    background: var(--glass-fill-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-depth);
+    z-index: 1000;
+}
+
+.navbar .container { position: relative; z-index: 3; }
+
+.nav-brand {
+    font-family: var(--font-brand);
+    font-size: 1.22rem;
+    font-weight: 680;
+    letter-spacing: -0.026em;
+    color: var(--primary);
+}
+
+.nav-brand span {
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+    color: var(--accent);
+}
+
+.nav-brand svg { fill: var(--accent); width: 22px; height: 22px; }
+
+.table-badge {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(80, 50, 30, 0.08);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    border-radius: var(--radius-pill);
+    color: var(--accent-strong);
+    font-weight: 560;
+    font-size: 0.8rem;
+    letter-spacing: -0.01em;
+}
+
+.cart-btn,
+.track-nav-btn,
+.filter-btn,
+.qty-selector button,
+.stepper-btn {
+    background: rgba(255, 255, 255, 0.50);
+    border: var(--glass-edge-quiet);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 5px rgba(80, 50, 30, 0.06);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    transition: var(--transition);
+}
+
+.cart-btn:hover,
+.track-nav-btn:hover,
+.filter-btn:hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.92);
+}
+
+.cart-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Tombol — aksen kopi dengan material glass di lapisan atas
+   ========================================================================== */
+.btn {
+    font-family: var(--font-sans);
+    border-radius: var(--radius-sm);
+    font-weight: 560;
+    letter-spacing: -0.012em;
+    padding: 10px 18px;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: linear-gradient(160deg, #9A6742 0%, var(--accent) 52%, var(--accent-strong) 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 224, 198, 0.55),
+        inset 0 -1px 2px rgba(50, 28, 16, 0.30),
+        0 6px 16px -8px rgba(94, 58, 34, 0.55);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(160deg, #A8734C 0%, var(--accent-hover) 52%, #4E2F1C 100%);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 230, 208, 0.6),
+        0 10px 22px -8px rgba(94, 58, 34, 0.60);
+}
+
+.btn-accent {
+    background: linear-gradient(160deg, #B98A62 0%, var(--accent) 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    box-shadow: inset 0 1px 1px rgba(255, 235, 215, 0.55), 0 6px 14px -8px rgba(94, 58, 34, 0.45);
+}
+
+.btn-accent:hover {
+    background: linear-gradient(160deg, #9A6742 0%, var(--accent-hover) 100%);
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.45);
+    border: var(--glass-edge-quiet);
+    color: var(--primary);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.btn-outline:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.btn-sm { padding: 7px 14px; font-size: 0.81rem; }
+.btn-lg { padding: 12px 24px; font-size: 0.94rem; }
+
+.btn-danger { background: var(--danger); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+.btn-success { background: var(--success); color: #fff; border: 1px solid rgba(255,255,255,0.24); }
+
+/* Filter aktif: satu-satunya elemen pekat */
+.filter-btn.active {
+    background: linear-gradient(160deg, #9A6742 0%, var(--accent) 100%);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #fff;
+    box-shadow: inset 0 1px 1px rgba(255, 228, 205, 0.5), 0 6px 14px -8px rgba(94, 58, 34, 0.5);
+}
+
+.filter-btn.active:hover {
+    background: linear-gradient(160deg, #A8734C 0%, var(--accent-hover) 100%);
+}
+
+/* ==========================================================================
+   Hero — bersih, tanpa emoji ghost, tanpa animasi dekoratif
+   ========================================================================== */
+.hero {
+    background: transparent;
+    color: var(--text);
+    padding: clamp(48px, 8vw, 92px) 0 clamp(40px, 6vw, 72px);
+    position: relative;
+    overflow: visible;
+}
+
+.hero::before,
+.hero::after { content: none; display: none; }
+
+.hero-content h1 {
+    font-size: clamp(2.1rem, 4.6vw, 3.15rem);
+    line-height: 1.06;
+    letter-spacing: -0.038em;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 18px;
+}
+
+.hero-content h1 span {
+    background: linear-gradient(160deg, #A8734C, var(--accent-strong));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--accent);
+}
+
+.hero-content p {
+    font-size: 1.02rem;
+    color: var(--text-light);
+    opacity: 1;
+    max-width: 46ch;
+    line-height: 1.65;
+    margin-bottom: 28px;
+}
+
+.floating-bean,
+.hero-visual .coffee-icon { display: none; animation: none; }
+
+.coffee-illustration-wrapper { display: flex; align-items: center; justify-content: center; }
+
+.coffee-svg-cup {
+    width: min(100%, 300px);
+    height: auto;
+    filter: drop-shadow(0 22px 34px rgba(80, 50, 30, 0.16));
+}
+
+.steam-path { animation: none; opacity: 0.55; }
+
+/* ==========================================================================
+   Section header
+   ========================================================================== */
+.section { padding: clamp(48px, 7vw, 80px) 0; }
+
+.section-header { text-align: left; margin-bottom: 28px; }
+
+.section-header h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    margin-bottom: 6px;
+    letter-spacing: -0.028em;
+}
+
+.section-header p {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    max-width: 58ch;
+    margin: 0;
+}
+
+.section-header .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-line), rgba(36, 28, 24, 0.04));
+    margin: 18px 0 0;
+    border-radius: 0;
+}
+
+/* ==========================================================================
+   Kartu produk
+   ========================================================================== */
+.products-grid { gap: 20px; }
+.categories-grid { gap: 16px; }
+
+.product-card { padding: 8px; overflow: hidden; border-radius: var(--radius); }
+
+.product-card .card-image {
+    height: 200px;
+    background: var(--warm-gray);
+    border-radius: calc(var(--radius) - 6px);
+    overflow: hidden;
+    position: relative;
+    z-index: 3;
+}
+
+.product-card .card-image img { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.product-card:hover .card-image img { transform: scale(1.04); }
+
+.product-card .card-image .badge {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    color: var(--accent-strong);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 2px 6px rgba(80, 50, 30, 0.10);
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    font-weight: 620;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    z-index: 3;
+}
+
+.card-image .placeholder-img {
+    background: linear-gradient(150deg, var(--warm-gray), rgba(186, 138, 92, 0.30));
+    color: var(--text-light);
+}
+
+.product-card .card-body { padding: 14px 10px 4px; position: relative; z-index: 3; }
+
+.product-card .card-category {
+    font-size: 0.69rem;
+    font-weight: 620;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+}
+
+.product-card .card-title {
+    font-size: 1rem;
+    font-weight: 620;
+    letter-spacing: -0.018em;
+    margin: 6px 0 6px;
+    color: var(--primary);
+}
+
+.product-card .card-title a:hover { color: var(--accent); }
+
+.product-card .card-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    line-height: 1.55;
+}
+
+.product-card .card-footer {
+    padding: 12px 10px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.65);
+    background: transparent;
+    position: relative;
+    z-index: 3;
+}
+
+.product-card .card-price {
+    font-size: 1rem;
+    font-weight: 680;
+    letter-spacing: -0.018em;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Kartu kategori
+   ========================================================================== */
+.category-card {
+    color: var(--text);
+    padding: 24px;
+    text-align: left;
+    border-radius: var(--radius);
+}
+
+.category-card::before { content: none; display: none; }
+
+.category-card h3 {
+    font-size: 1.02rem;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    color: var(--primary);
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 3;
+}
+
+.category-card p {
+    opacity: 1;
+    font-size: 0.86rem;
+    color: var(--text-light);
+    line-height: 1.55;
+    position: relative;
+    z-index: 3;
+}
+
+.category-card .count {
+    opacity: 1;
+    margin-top: 14px;
+    font-size: 0.73rem;
+    font-weight: 620;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    position: relative;
+    z-index: 3;
+}
+
+.category-card:hover h3 { color: var(--accent-strong); }
+
+/* ==========================================================================
+   Filter & pencarian
+   ========================================================================== */
+.filter-bar {
+    padding: 10px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    background: var(--glass-fill-strong);
+}
+
+.search-box input {
+    border: var(--glass-edge-quiet);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text);
+    box-shadow: inset 0 1px 2px rgba(80, 50, 30, 0.05);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    padding: 9px 14px 9px 38px;
+    font-family: var(--font-sans);
+}
+
+.search-box input::placeholder { color: var(--text-light); opacity: 0.8; }
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(80, 50, 30, 0.05);
+    background: rgba(255, 255, 255, 0.82);
+}
+
+/* ==========================================================================
+   Form, tabel, permukaan admin
+   ========================================================================== */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+    border: var(--glass-edge-quiet);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.60);
+    color: var(--text);
+    font-family: var(--font-sans);
+    box-shadow: inset 0 1px 2px rgba(80, 50, 30, 0.05);
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(80, 50, 30, 0.05);
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.stat-card { padding: 20px; border-radius: var(--radius); }
+.stat-card::before { content: none; display: none; }
+
+.stat-card .stat-value {
+    font-family: var(--font-sans);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 3;
+}
+
+.stat-card .stat-label {
+    font-size: 0.75rem;
+    font-weight: 620;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-top: 2px;
+    position: relative;
+    z-index: 3;
+}
+
+.admin-content { background: transparent; padding: 28px 32px; }
+.admin-header h1 { font-size: 1.5rem; letter-spacing: -0.028em; }
+
+/* Sidebar admin: kaca pekat di atas ambient */
+.admin-sidebar {
+    background: var(--glass-fill-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text);
+    border: none;
+    border-right: var(--glass-edge);
+    border-radius: 0;
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.6), 6px 0 24px -18px rgba(80, 50, 30, 0.25);
+}
+
+.admin-sidebar .sidebar-brand {
+    font-family: var(--font-brand);
+    color: var(--primary);
+    border-bottom: 1px solid rgba(36, 28, 24, 0.08);
+    font-size: 1.15rem;
+    font-weight: 680;
+    letter-spacing: -0.024em;
+}
+
+.admin-sidebar .sidebar-brand span { color: var(--accent); }
+
+.sidebar-logout {
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    margin: 2px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 540;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.sidebar-logout:hover {
+    background: rgba(163, 58, 50, 0.09);
+    color: var(--danger);
+}
+
+.sidebar-nav a {
+    color: var(--text-light);
+    font-weight: 540;
+    font-size: 0.86rem;
+    border-radius: var(--radius-sm);
+    margin: 2px 10px;
+    padding: 10px 14px;
+    transition: var(--transition);
+}
+
+.sidebar-nav a:hover {
+    background: rgba(255, 255, 255, 0.62);
+    color: var(--primary);
+}
+
+.sidebar-nav a.active {
+    background: linear-gradient(152deg, rgba(255, 255, 255, 0.85), rgba(255, 246, 236, 0.60));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), 0 2px 6px rgba(80, 50, 30, 0.08);
+    color: var(--accent-strong);
+    font-weight: 620;
+}
+
+.admin-table { border-radius: var(--radius); overflow: hidden; }
+
+.admin-table th {
+    background: rgba(255, 255, 255, 0.45);
+    color: var(--text-light);
+    font-size: 0.72rem;
+    font-weight: 620;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(36, 28, 24, 0.08);
+}
+
+.admin-table td { border-bottom: 1px solid rgba(36, 28, 24, 0.07); }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: rgba(255, 255, 255, 0.40); }
+
+/* ==========================================================================
+   Status & alert — warna fungsional, disaturasi
+   ========================================================================== */
+.status-badge {
+    border-radius: var(--radius-pill);
+    font-size: 0.71rem;
+    font-weight: 620;
+    letter-spacing: 0.02em;
+    padding: 4px 10px;
+}
+
+.status-pending { background: rgba(154, 107, 33, 0.12); color: var(--warning); }
+.status-processing { background: rgba(138, 90, 59, 0.14); color: var(--accent-strong); }
+.status-completed { background: rgba(47, 107, 79, 0.12); color: var(--success); }
+.status-cancelled { background: rgba(163, 58, 50, 0.12); color: var(--danger); }
+
+.alert {
+    border-radius: var(--radius-sm);
+    border: var(--glass-edge);
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    font-size: 0.89rem;
+}
+
+.alert-success { border-color: rgba(47, 107, 79, 0.26); background: rgba(47, 107, 79, 0.08); color: #235440; }
+.alert-error { border-color: rgba(163, 58, 50, 0.26); background: rgba(163, 58, 50, 0.08); color: #8A3029; }
+
+.menu-table-alert {
+    background: var(--glass-fill-strong);
+    border: var(--glass-edge);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--glass-depth);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    color: var(--text);
+}
+
+.menu-table-alert .icon { color: var(--accent); }
+
+/* ==========================================================================
+   Keranjang, checkout, pelacakan
+   ========================================================================== */
+.table-info-box {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+}
+
+.badge-method {
+    background: rgba(255, 255, 255, 0.60);
+    border: var(--glass-edge-quiet);
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-size: 0.77rem;
+}
+
+.live-pill {
+    background: rgba(47, 107, 79, 0.10);
+    border: 1px solid rgba(47, 107, 79, 0.22);
+    color: var(--success);
+    border-radius: var(--radius-pill);
+    font-size: 0.71rem;
+    font-weight: 620;
+    letter-spacing: 0.02em;
+}
+
+.live-pill.is-stale {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: var(--line);
+    color: var(--text-light);
+}
+
+/* Bar keranjang mengambang */
+.floating-bar-inner {
+    background: linear-gradient(152deg, rgba(58, 40, 30, 0.86), rgba(36, 28, 24, 0.92));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-lg);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        0 18px 44px -14px rgba(40, 24, 14, 0.55);
+    color: #fff;
+}
+
+.floating-bar-btn {
+    background: linear-gradient(160deg, #C79671, var(--accent));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-sm);
+    font-weight: 620;
+    font-size: 0.84rem;
+    box-shadow: inset 0 1px 1px rgba(255, 232, 212, 0.5);
+}
+
+.floating-bar-btn:hover { background: linear-gradient(160deg, #B98A62, var(--accent-hover)); }
+
+/* ==========================================================================
+   Footer & toast
+   ========================================================================== */
+.footer {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-top: 1px solid rgba(36, 28, 24, 0.08);
+    margin-top: 24px;
+}
+
+.footer,
+.footer p { color: var(--text-light); font-size: 0.84rem; }
+
+.toast {
+    border-radius: var(--radius-sm);
+    border: var(--glass-edge);
+    box-shadow: var(--glass-depth);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-size: 0.87rem;
+    font-weight: 560;
+    background: var(--glass-fill-strong);
+    color: var(--text);
+}
+
+.toast-success { border-color: rgba(47, 107, 79, 0.30); color: #235440; }
+.toast-error { border-color: rgba(163, 58, 50, 0.30); color: #8A3029; }
+.toast-info { border-color: rgba(255, 255, 255, 0.75); color: var(--text); }
+
+/* ==========================================================================
+   Aksesibilitas
+   ========================================================================== */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 5px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass-fill: #FFFAF4;
+        --glass-fill-hover: #FFFFFF;
+        --glass-fill-strong: #FFFFFF;
+        --surface: #FFFAF4;
+        --surface-solid: #FFFFFF;
+        --glass-blur: none;
+        --glass-blur-sm: none;
+    }
+    .navbar, .filter-bar, .product-card, .category-card, .checkout-form,
+    .order-summary, .cart-summary-box, .cart-table, .cart-card-item, .payment-card,
+    .success-card, .auth-card, .empty-cart, .table-banner-card, .stat-card,
+    .admin-table, .admin-form, .detail-image, .floating-bar-inner, .toast {
+        background: #FFFAF4;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .navbar::after, .product-card::after, .category-card::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+/* ==========================================================================
+   Responsif
+   ========================================================================== */
+@media (max-width: 900px) {
+    .hero .container { grid-template-columns: 1fr; gap: 32px; }
+    .hero-visual { display: none; }
+}
+
+@media (max-width: 650px) {
+    .navbar { margin: 8px auto; top: 6px; border-radius: var(--radius); }
+    .navbar .container { padding-inline: 12px; }
+
+    /* Navbar sempit: brand & cluster harus menyusut, bukan meluber */
+    .navbar-container { gap: 8px; min-width: 0; }
+    .nav-brand { font-size: 1.02rem; flex-shrink: 1; min-width: 0; }
+    .nav-brand svg { width: 18px; height: 18px; }
+    .nav-right-cluster { gap: 6px; min-width: 0; flex-shrink: 0; }
+    .nav-right-cluster .btn,
+    .logout-btn {
+        padding: 5px 10px;
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
+    .table-badge { font-size: 0.72rem; padding: 3px 8px; }
+    .cart-btn, .track-nav-btn { width: 34px; height: 34px; padding: 0; }
+
+    .filter-bar { padding: 8px; border-radius: var(--radius); }
+    .section-header { margin-bottom: 20px; }
+    .products-grid { gap: 14px; }
+    .stat-card { padding: 16px; }
+    .stat-card .stat-value { font-size: 1.45rem; }
+    .admin-content { padding: 68px 14px 28px; }
+    .product-card .card-body { padding: 12px 8px 2px; }
+    .product-card .card-footer { padding: 10px 8px 6px; }
+    /* Blur berat di layar kecil: turunkan agar tetap 60fps */
+    :root { --glass-blur: blur(20px) saturate(160%); }
+}
