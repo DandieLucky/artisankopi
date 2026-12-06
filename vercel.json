@@ -5,7 +5,7 @@
       "runtime": "vercel-php@0.9.0",
       "memory": 1024,
       "maxDuration": 30,
-      "includeFiles": "{app,config,database,resources,routes,bootstrap/app.php,bootstrap/providers.php,storage/framework/**,vendor/**}"
+      "includeFiles": "{app,config,database,public,resources,routes,bootstrap/app.php,bootstrap/providers.php,vendor}/**"
     }
   },
   "routes": [
@@ -43,6 +43,5 @@
     }
   ],
   "buildCommand": "npm run build || true",
-  "installCommand": "composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress && npm install",
   "outputDirectory": "public"
 }
