@@ -126,7 +126,7 @@ sh scripts/build-pages.sh dist-pages   # hasil build: dist-pages/
 ```
 Isi `storefront/config.js` dengan `window.ARTISAN_BACKEND = "https://artisankopi.vercel.app"`, lalu publikasikan `dist-pages/` ke branch `gh-pages` (Pages sudah dikonfigurasi ke branch itu, root folder).
 
-> `render.yaml` masih ada sebagai alternatif deployment Docker, tetapi **tidak** dipakai oleh deployment aktif.
+> Konfigurasi Render lama dipindahkan ke `deploy-archive/render.yaml` dan **tidak** dipakai oleh deployment aktif (service Render tidak pernah dibuat — `onrender.com` mengembalikan 404).
 
 ---
 
