@@ -17,7 +17,10 @@ class DatabaseSeeder extends Seeder
         $production = app()->environment('production');
         $password = env('ADMIN_INITIAL_PASSWORD');
         if ($production && !$password && !User::where('role', 'admin')->exists()) {
-            throw new \RuntimeException('Set ADMIN_INITIAL_PASSWORD before the first deployment.');
+            // Auto-generate admin password agar deployment tetap berjalan tanpa env;
+            // password dicetak sekali ke stderr (terbaca di Vercel Runtime Logs).
+            $password = Str::random(20);
+            error_log('[artisankopi] Generated admin password (set ADMIN_INITIAL_PASSWORD to override): ' . $password);
         }
         if (!$production || $password) {
             User::firstOrCreate(['email' => 'admin@artisankopi.com'], [
