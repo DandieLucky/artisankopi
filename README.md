@@ -1,6 +1,6 @@
 # ☕ Artisan Kopi - Modern Coffee Shop QR Ordering & Payment System
 
-Aplikasi pemesanan makanan dan minuman coffee shop modern berbasis **Laravel 13**, **PHP 8.3+**, **Tailwind CSS 4**, dan **Midtrans Payment Gateway**. Dilengkapi dengan pemesanan berbasis scan QR barcode meja makan dinamis, panel operasional kasir/barista, dan arsitektur siap deployment ke cloud gratis (Render Free + Neon Free PostgreSQL).
+Aplikasi pemesanan makanan dan minuman coffee shop modern berbasis **Laravel 13**, **PHP 8.3+**, **Tailwind CSS 4**, dan **Midtrans Payment Gateway**. Dilengkapi dengan pemesanan berbasis scan QR barcode meja makan dinamis, panel operasional kasir/barista, dan arsitektur siap deployment ke cloud gratis (Vercel Serverless + Neon Free PostgreSQL; storefront statis di GitHub Pages).
 
 ---
 
@@ -73,47 +73,60 @@ Aplikasi pemesanan makanan dan minuman coffee shop modern berbasis **Laravel 13*
 
 ---
 
-## ☁️ Panduan Deployment Gratis (Neon PostgreSQL + Render)
+## ☁️ Panduan Deployment Gratis (Vercel Serverless + Neon PostgreSQL)
+
+Deployment aktif saat ini:
+- **Backend Laravel**: <https://artisankopi.vercel.app> (Vercel Serverless, `vercel-php` runtime)
+- **Storefront menu**: <https://dandielucky.github.io/artisankopi/> (GitHub Pages, branch `gh-pages`)
+- **Admin**: <https://artisankopi.vercel.app/login>
+
+Alur integrasi: setiap push ke branch `main` di GitHub otomatis memicu deploy Vercel. Storefront di GitHub Pages membaca `window.ARTISAN_BACKEND` dari `storefront/config.js` dan mengambil katalog dari `GET /catalog` milik backend Vercel.
 
 ### 1. Buat Database PostgreSQL di Neon (Gratis)
 1. Buka [neon.tech](https://neon.tech) dan daftar akun gratis.
 2. Buat project baru bernama `artisan-kopi`.
 3. Di **Dashboard Neon**, salin string koneksi database (**Connection String**), contohnya:
    ```text
-   postgresql://artisan_owner:npg_xxxx@ep-cool-frost-123456.ap-southeast-1.aws.neon.tech/artisan?sslmode=require
+   postgresql://artisan_owner:***@ep-cool-frost-123456.ap-southeast-1.aws.neon.tech/artisan?sslmode=require
    ```
 
-### 2. Hubungkan ke Render Web Service (Gratis)
-1. Masuk ke akun [render.com](https://render.com).
-2. Klik **New +** > **Web Service** > pilih repository GitHub proyek ini.
-3. Konfigurasi service:
-   - **Environment**: `Docker` (Dockerfile sudah disediakan di root repository).
-   - **Region**: `Singapore` (terdekat dengan Indonesia).
-   - **Plan**: `Free`.
-   - **Health Check Path**: `/health`.
-4. Tambahkan **Environment Variables** berikut di menu **Environment**:
-   | Key | Value Contoh | Keterangan |
-   |---|---|---|
-   | `APP_NAME` | `Artisan Kopi` | Nama Toko |
-   | `APP_ENV` | `production` | Mode Produksi |
-   | `APP_DEBUG` | `false` | Matikan debug untuk keamanan |
-   | `APP_KEY` | *(Klik tombol 'Generate' di Render)* | Kunci enkripsi 32-karakter |
-   | `APP_URL` | `https://artisan-kopi.onrender.com` | URL domain publik Render Anda |
-   | `DB_CONNECTION` | `pgsql` | Driver database |
-   | `DB_URL` | *String koneksi Neon yang Anda salin* | URL PostgreSQL Neon |
-   | `SESSION_DRIVER` | `database` | Sesi disimpan di PostgreSQL |
-   | `QUEUE_CONNECTION` | `database` | Antrean disimpan di PostgreSQL |
-   | `CACHE_STORE` | `database` | Cache di PostgreSQL |
-   | `MIDTRANS_SERVER_KEY` | `SB-Mid-server-xxxx` | Server Key Midtrans Sandbox Anda |
-   | `MIDTRANS_CLIENT_KEY` | `SB-Mid-client-xxxx` | Client Key Midtrans Sandbox Anda |
-   | `MIDTRANS_IS_PRODUCTION` | `false` | Mode Sandbox Midtrans |
+> Tanpa `DB_URL`, backend Vercel jatuh ke SQLite di `/tmp` milik instance function.
+> Data (pesanan, stok, akun admin) hilang setiap instance dingin — cocok hanya untuk demo.
 
-5. Klik **Create Web Service**.
-6. Container Docker akan otomatis:
-   - Mengompilasi aset frontend menggunakan Vite.
-   - Menjalankan dependensi Composer produksi.
-   - Menjalankan migrasi database PostgreSQL dan seeder meja awal secara otomatis.
-   - Menyalakan server web Apache pada port yang diberikan Render.
+### 2. Environment Variables di Vercel
+
+Project Vercel: `artisankopi` (team `dandie-lucky-s-projects`). Buka **Settings → Environment Variables** dan tambahkan:
+
+| Key | Value Contoh | Keterangan |
+|---|---|---|
+| `APP_NAME` | `Artisan Kopi` | Nama Toko |
+| `APP_ENV` | `production` | Mode Produksi |
+| `APP_DEBUG` | `false` | Matikan debug untuk keamanan |
+| `APP_KEY` | `base64:...` (32 byte) | Kunci enkripsi; bila kosong, entry point membuat kunci acak per instance |
+| `APP_URL` | `https://artisankopi.vercel.app` | URL publik backend |
+| `DB_CONNECTION` | `pgsql` | Driver database |
+| `DB_URL` | *String koneksi Neon* | URL PostgreSQL Neon |
+| `SESSION_DRIVER` | `database` | Sesi disimpan di PostgreSQL |
+| `QUEUE_CONNECTION` | `database` | Antrean disimpan di PostgreSQL |
+| `CACHE_STORE` | `database` | Cache di PostgreSQL |
+| `ADMIN_INITIAL_PASSWORD` | *password kuat pilihan Anda* | Jika kosong, seeder memakai `password` (demo) |
+| `MIDTRANS_SERVER_KEY` | `SB-Mid-server-xxxx` | Server Key Midtrans Sandbox |
+| `MIDTRANS_CLIENT_KEY` | `SB-Mid-client-xxxx` | Client Key Midtrans Sandbox |
+| `MIDTRANS_IS_PRODUCTION` | `false` | Mode Sandbox Midtrans |
+
+### 3. Cara kerja build Vercel
+- Runtime `vercel-php@0.9.0` (PHP 8.5) menjalankan `composer install` otomatis lalu mem-bundle `vendor/` ke function.
+- `api/index.php` adalah satu-satunya entry point: membuat instance Laravel sekali, memastikan skema database ada (migrate + seed otomatis bila kosong), lalu menangani request.
+- `bootstrap/cache` dan `storage/` dialihkan ke `/tmp` karena `/var/task` read-only di serverless.
+- Aset statis (`/css`, `/images`, `/build`, `/favicon.ico`, `/robots.txt`) dilayani langsung lewat `routes` di `vercel.json`.
+
+### 4. Storefront GitHub Pages
+```bash
+sh scripts/build-pages.sh dist-pages   # hasil build: dist-pages/
+```
+Isi `storefront/config.js` dengan `window.ARTISAN_BACKEND = "https://artisankopi.vercel.app"`, lalu publikasikan `dist-pages/` ke branch `gh-pages` (Pages sudah dikonfigurasi ke branch itu, root folder).
+
+> `render.yaml` masih ada sebagai alternatif deployment Docker, tetapi **tidak** dipakai oleh deployment aktif.
 
 ---
 
@@ -122,7 +135,7 @@ Pada Dashboard Midtrans Sandbox ([dashboard.sandbox.midtrans.com](https://dashbo
 1. Masuk ke **Settings** > **Configuration**.
 2. Masukkan URL Webhook ke:
    ```text
-   https://<domain-render-anda>.onrender.com/midtrans/notification
+   https://artisankopi.vercel.app/midtrans/notification
    ```
 3. Klik **Save Changes**.
 
