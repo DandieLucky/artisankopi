@@ -30,7 +30,7 @@
                     <p style="font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; margin: 0;">{{ $order->order_number }}</p>
                 </div>
                 <div style="text-align: right;">
-                    <span class="badge" style="background: #EFE6DD; color: #6F4E37; font-size: 0.95rem; padding: 6px 14px; font-weight: 700;">
+                    <span class="badge" style="background: rgba(138,90,59,0.10); color: #74492D; font-size: 0.95rem; padding: 6px 14px; font-weight: 700;">
                         <x-icon name="chair" :size="15" /> Meja {{ $order->table_number ?? '-' }}
                     </span>
                 </div>
@@ -40,7 +40,7 @@
                 {{-- Status Progress Bar Timeline --}}
                 @php $currentStatus = $order->status; @endphp
                 @if($order->status === 'cancelled')
-                    <div style="background: #FEE2E2; border-left: 4px solid #DC2626; padding: 14px 18px; border-radius: 6px; margin-bottom: 24px; color: #991B1B;">
+                    <div style="background: rgba(163,58,50,0.07); border-left: 3px solid #A33A32; padding: 14px 18px; border-radius: 10px; margin-bottom: 24px; color: #8A3029;">
                         <strong>Pesanan Dibatalkan</strong>
                         <p style="margin: 4px 0 0; font-size: 0.85rem;">Pesanan ini telah dibatalkan. Silakan hubungi kasir/barista jika ada pertanyaan.</p>
                     </div>
@@ -57,15 +57,15 @@
 
                     <div class="track-status-label" data-status="{{ $order->status }}" style="margin-bottom: 30px;">
                         <div style="display: flex; justify-content: space-between; position: relative; margin-bottom: 12px;">
-                            <div style="position: absolute; top: 14px; left: 20px; right: 20px; height: 3px; background: #E5E7EB; z-index: 1;"></div>
-                            <div style="position: absolute; top: 14px; left: 20px; width: {{ ($currentStep - 1) * 33.3 }}%; height: 3px; background: #6F4E37; z-index: 1; transition: width 0.3s ease;"></div>
+                            <div style="position: absolute; top: 14px; left: 20px; right: 20px; height: 3px; background: #ECE8E3; z-index: 1;"></div>
+                            <div style="position: absolute; top: 14px; left: 20px; width: {{ ($currentStep - 1) * 33.3 }}%; height: 3px; background: #8A5A3B; z-index: 1; transition: width 0.3s ease;"></div>
 
                             @foreach($steps as $key => $s)
                             <div style="position: relative; z-index: 2; text-align: center; width: 80px;">
-                                <div style="width: 30px; height: 30px; border-radius: 50%; background: {{ $currentStep >= $s['step'] ? '#6F4E37' : '#E5E7EB' }}; color: {{ $currentStep >= $s['step'] ? '#fff' : '#6B7280' }}; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-weight: 700; font-size: 0.85rem;">
+                                <div style="width: 30px; height: 30px; border-radius: 50%; background: {{ $currentStep >= $s['step'] ? '#8A5A3B' : '#ECE8E3' }}; color: {{ $currentStep >= $s['step'] ? '#fff' : '#6B7280' }}; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-weight: 700; font-size: 0.85rem;">
                                     {{ $s['step'] }}
                                 </div>
-                                <div style="font-size: 0.78rem; font-weight: {{ $currentStep === $s['step'] ? '700' : '500' }}; color: {{ $currentStep >= $s['step'] ? '#3C2415' : '#9CA3AF' }};">
+                                <div style="font-size: 0.78rem; font-weight: {{ $currentStep === $s['step'] ? '700' : '500' }}; color: {{ $currentStep >= $s['step'] ? '#241C18' : '#AAAAA4' }};">
                                     {{ $s['label'] }}
                                 </div>
                             </div>

@@ -1,265 +1,852 @@
-/* Apple-Inspired Liquid Glass Theme with Rich Gradients */
+/* ==========================================================================
+   Artisan Kopi — Design Tokens & Liquid Glass Layer
+   Satu aksen (coffee brown) + netral hangat. Glass tenang, bukan dekoratif.
+   Dimuat SETELAH app.css: lapisan ini yang menentukan tampilan akhir.
+   ========================================================================== */
+
 :root {
-    --glass-fill: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.72) 0%,
-        rgba(255, 246, 238, 0.48) 45%,
-        rgba(232, 247, 250, 0.58) 100%
-    );
-    --glass-fill-hover: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.86) 0%,
-        rgba(255, 244, 232, 0.62) 45%,
-        rgba(224, 244, 248, 0.72) 100%
-    );
-    --glass-edge: 1px solid rgba(255, 255, 255, 0.78);
-    --glass-depth:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-        inset 1px 0 2px rgba(255, 255, 255, 0.65),
-        inset -1px -2px 4px rgba(138, 104, 75, 0.22),
-        0 12px 32px rgba(60, 36, 21, 0.12),
-        0 2px 6px rgba(60, 36, 21, 0.06);
-    --glass-blur: blur(26px) saturate(190%);
-    --text-light: #574c47;
-    --accent-grad: linear-gradient(135deg, #8b5a2b 0%, #6f4e37 45%, #4a2c1d 100%);
-    --accent-grad-hover: linear-gradient(135deg, #9c6633 0%, #7d583e 45%, #593523 100%);
+    /* --- Warna: 1 aksen, sisanya netral hangat --------------------------- */
+    --primary: #241C18;
+    --primary-light: #33281F;
+    --accent: #8A5A3B;
+    --accent-hover: #74492D;
+    --accent-soft: rgba(138, 90, 59, 0.10);
+    --accent-line: rgba(138, 90, 59, 0.22);
+
+    --cream: #F6F4F1;
+    --warm-gray: #ECE8E3;
+    --dark: #17130F;
+    --text: #211C18;
+    --text-light: #6D655E;
+    --white: #FFFFFF;
+
+    --success: #2F6B4F;
+    --danger: #A33A32;
+    --warning: #9A6B21;
+
+    /* --- Permukaan ------------------------------------------------------- */
+    --surface: rgba(255, 255, 255, 0.82);
+    --surface-solid: #FFFFFF;
+    --surface-sunken: rgba(246, 244, 241, 0.7);
+    --surface-hover: rgba(255, 255, 255, 0.95);
+
+    /* --- Border: hampir tak terlihat, satu sumber ------------------------ */
+    --line: rgba(36, 28, 24, 0.09);
+    --line-strong: rgba(36, 28, 24, 0.14);
+    --glass-edge: 1px solid rgba(255, 255, 255, 0.6);
+
+    /* --- Glass: blur tenang --------------------------------------------- */
+    --glass-blur: blur(16px) saturate(140%);
+    --glass-blur-sm: blur(10px) saturate(130%);
+    --glass-fill: rgba(255, 255, 255, 0.72);
+    --glass-fill-hover: rgba(255, 255, 255, 0.88);
+
+    /* --- Bayangan: satu skala, whisper-level ---------------------------- */
+    --shadow-xs: 0 1px 2px rgba(36, 28, 24, 0.05);
+    --shadow-sm: 0 1px 2px rgba(36, 28, 24, 0.05), 0 0 0 1px var(--line);
+    --shadow: 0 2px 4px rgba(36, 28, 24, 0.04), 0 8px 20px -12px rgba(36, 28, 24, 0.18);
+    --shadow-lg: 0 2px 6px rgba(36, 28, 24, 0.05), 0 16px 32px -16px rgba(36, 28, 24, 0.24);
+
+    /* --- Radius: skala tertutup ----------------------------------------- */
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+
+    /* --- Tipografi ------------------------------------------------------- */
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-brand: 'Playfair Display', Georgia, serif;
+
+    --transition: background-color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
+/* ==========================================================================
+   Latar: satu nada, satu cahaya lembut. Tanpa teal, tanpa pink.
+   ========================================================================== */
 body {
-    background-color: #f3e5da;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background-color: var(--cream);
     background-image:
-        radial-gradient(ellipse at 6% 10%, rgba(223, 168, 120, 0.75) 0%, transparent 45%),
-        radial-gradient(ellipse at 90% 20%, rgba(148, 206, 204, 0.65) 0%, transparent 46%),
-        radial-gradient(ellipse at 72% 85%, rgba(226, 170, 190, 0.6) 0%, transparent 50%),
-        radial-gradient(ellipse at 18% 75%, rgba(244, 210, 168, 0.65) 0%, transparent 45%),
-        linear-gradient(135deg, #faeee0 0%, #e5f3f0 52%, #f4dcc8 100%);
+        radial-gradient(ellipse 900px 520px at 12% -8%, rgba(138, 90, 59, 0.07), transparent 62%),
+        radial-gradient(ellipse 760px 460px at 92% 4%, rgba(36, 28, 24, 0.045), transparent 60%);
     background-attachment: fixed;
-    background-size: cover;
+    background-repeat: no-repeat;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
 }
 
+h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    color: var(--primary);
+    letter-spacing: -0.02em;
+    font-weight: 600;
+}
+
+h1 { letter-spacing: -0.035em; }
+h2 { letter-spacing: -0.028em; }
+
+/* ==========================================================================
+   Permukaan glass — hanya elemen yang benar-benar perlu lapisan
+   ========================================================================== */
 .navbar,
 .filter-bar,
-.product-card,
-.category-card,
 .checkout-form,
 .order-summary,
 .cart-summary-box,
 .cart-table,
-.cart-card-item,
 .payment-card,
 .success-card,
-.auth-card,
-.product-detail .detail-image,
-.empty-cart,
-.table-banner-card {
-    background: var(--glass-fill);
+.auth-card {
+    background: var(--surface);
     border: var(--glass-edge);
-    border-radius: 24px;
-    box-shadow: var(--glass-depth);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.28s ease,
-                background 0.28s ease;
+}
+
+/* Kartu produk & kategori: solid, bukan glass. Terlalu banyak kaca = berisik. */
+.product-card,
+.category-card,
+.stat-card,
+.table-banner-card,
+.empty-cart,
+.cart-card-item,
+.admin-table,
+.admin-form,
+.admin-sidebar {
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
 }
 
 .product-card:hover,
 .category-card:hover {
-    background: var(--glass-fill-hover);
-    transform: translateY(-4px);
-    box-shadow:
-        inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
-        inset 0 -2px 4px rgba(138, 104, 75, 0.2),
-        0 18px 40px rgba(60, 36, 21, 0.16);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
 }
 
+/* ==========================================================================
+   Navigasi
+   ========================================================================== */
 .navbar {
-    width: min(96%, 1190px);
-    margin: 12px auto;
-    top: 10px;
-    border-radius: 999px;
+    width: min(96%, 1140px);
+    margin: 14px auto;
+    top: 12px;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    box-shadow: var(--shadow-sm);
 }
 
-.nav-brand span,
-.product-card .card-category {
-    background: linear-gradient(135deg, #9c562b, #6f4e37);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+.nav-brand {
+    font-family: var(--font-brand);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--primary);
+}
+
+.nav-brand span {
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+    color: var(--accent);
 }
 
 .nav-brand svg {
-    fill: #834827;
+    fill: var(--accent);
+    width: 22px;
+    height: 22px;
 }
 
 .table-badge {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(247, 228, 210, 0.7));
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: inset 0 1px 1px #fff, 0 4px 12px rgba(60, 36, 21, 0.08);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: var(--radius-pill);
+    color: var(--accent-hover);
+    font-weight: 500;
+    font-size: 0.82rem;
+    letter-spacing: -0.01em;
 }
 
 .cart-btn,
+.track-nav-btn,
 .filter-btn,
 .qty-selector button,
 .stepper-btn {
-    border: var(--glass-edge);
-    border-radius: 999px;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(245, 222, 212, 0.52));
-    box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-        0 4px 12px rgba(60, 36, 21, 0.08);
-    color: #432e24;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-xs);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
-.filter-btn:hover,
-.cart-btn:hover {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(245, 222, 212, 0.72));
-    transform: translateY(-1px);
+.cart-btn:hover,
+.track-nav-btn:hover,
+.filter-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--line-strong);
+    transform: none;
 }
 
-.filter-bar {
-    padding: 12px 14px;
-    border-radius: 28px;
-}
-
-.filter-btn {
-    flex-shrink: 0;
-}
-
-.search-box input {
-    border-radius: 999px;
-    background: rgba(255, 252, 248, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: inset 0 1px 3px rgba(60, 36, 21, 0.06);
-    color: #302520;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-
-.filter-btn.active,
-.btn-primary,
-.floating-bar-inner {
+.cart-badge {
+    background: var(--accent);
     color: #fff;
-    background: var(--accent-grad);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow:
-        inset 0 1.5px 1.5px rgba(255, 232, 207, 0.55),
-        inset 0 -2px 4px rgba(30, 16, 15, 0.35),
-        0 8px 20px rgba(85, 52, 32, 0.25);
+    font-weight: 600;
 }
 
-.floating-bar-inner {
-    background: linear-gradient(135deg, rgba(87, 57, 44, 0.88), rgba(56, 37, 31, 0.92));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border-radius: 999px;
+/* ==========================================================================
+   Tombol
+   ========================================================================== */
+.btn {
+    font-family: var(--font-sans);
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding: 10px 18px;
+    transition: var(--transition);
 }
 
-.btn-primary,
-.floating-bar-btn {
-    border-radius: 999px;
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid var(--primary);
+    box-shadow: var(--shadow-xs);
 }
 
-.btn-primary:hover,
+.btn-primary:hover {
+    background: var(--primary-light);
+    color: #fff;
+    border-color: var(--primary-light);
+    transform: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+}
+
+.btn-accent:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    transform: none;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+.btn-lg { padding: 12px 24px; font-size: 0.95rem; }
+
+.btn-danger { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+.btn-success { background: var(--success); color: #fff; border: 1px solid var(--success); }
+
+/* Filter aktif = satu-satunya elemen yang "menyala" */
+.filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
 .filter-btn.active:hover {
-    color: #fff;
-    background: var(--accent-grad-hover);
-    transform: translateY(-1px);
+    background: var(--primary-light);
+    border-color: var(--primary-light);
 }
+
+/* ==========================================================================
+   Hero — dibersihkan: tanpa emoji ghost, tanpa gradient 3 warna
+   ========================================================================== */
+.hero {
+    background: transparent;
+    color: var(--text);
+    padding: clamp(48px, 8vw, 92px) 0 clamp(40px, 6vw, 72px);
+    position: relative;
+    overflow: visible;
+}
+
+.hero::before,
+.hero::after {
+    content: none;
+    display: none;
+}
+
+.hero-content h1 {
+    font-size: clamp(2.1rem, 4.6vw, 3.15rem);
+    line-height: 1.08;
+    letter-spacing: -0.038em;
+    color: var(--primary);
+    margin-bottom: 18px;
+}
+
+.hero-content h1 span {
+    color: var(--accent);
+    background: none;
+    -webkit-text-fill-color: var(--accent);
+}
+
+.hero-content p {
+    font-size: 1.02rem;
+    color: var(--text-light);
+    opacity: 1;
+    max-width: 46ch;
+    line-height: 1.65;
+    margin-bottom: 28px;
+}
+
+/* Animasi dekoratif dimatikan — sumber utama kesan "AI slop" */
+.floating-bean,
+.hero-visual .coffee-icon {
+    display: none;
+    animation: none;
+}
+
+.coffee-illustration-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.coffee-svg-cup {
+    width: min(100%, 300px);
+    height: auto;
+    filter: drop-shadow(0 18px 28px rgba(36, 28, 24, 0.10));
+}
+
+.steam-path {
+    animation: none;
+    opacity: 0.55;
+}
+
+/* ==========================================================================
+   Section & judul bagian — divider diganti garis rambut
+   ========================================================================== */
+.section { padding: clamp(48px, 7vw, 80px) 0; }
+
+.section-header {
+    text-align: left;
+    margin-bottom: 28px;
+}
+
+.section-header h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    margin-bottom: 6px;
+    letter-spacing: -0.028em;
+}
+
+.section-header p {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    max-width: 58ch;
+    margin: 0;
+}
+
+.section-header .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    margin: 18px 0 0;
+    border-radius: 0;
+}
+
+/* ==========================================================================
+   Kartu produk
+   ========================================================================== */
+.products-grid { gap: 20px; }
+.categories-grid { gap: 16px; }
 
 .product-card {
+    padding: 0;
     overflow: hidden;
-    padding: 8px;
+    border-radius: var(--radius);
 }
 
 .product-card .card-image {
-    border-radius: 18px;
-    overflow: hidden;
+    height: 200px;
+    background: var(--warm-gray);
+    border-radius: 0;
 }
 
+.product-card .card-image img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card:hover .card-image img { transform: scale(1.03); }
+
 .product-card .card-image .badge {
-    background: linear-gradient(135deg, rgba(53, 37, 29, 0.82), rgba(111, 78, 55, 0.85));
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+    backdrop-filter: var(--glass-blur-sm);
+    color: var(--accent-hover);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+}
+
+.card-image .placeholder-img {
+    background: var(--warm-gray);
+    color: var(--text-light);
+}
+
+.product-card .card-body { padding: 16px 18px 4px; }
+
+.product-card .card-category {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-light);
+    background: none;
+    -webkit-text-fill-color: var(--text-light);
+}
+
+.product-card .card-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    margin: 6px 0 6px;
+    color: var(--primary);
+}
+
+.product-card .card-title a:hover { color: var(--accent); }
+
+.product-card .card-desc {
+    font-size: 0.86rem;
+    color: var(--text-light);
+    line-height: 1.55;
 }
 
 .product-card .card-footer {
+    padding: 14px 18px 16px;
+    border-top: 1px solid var(--line);
     background: transparent;
 }
 
-.menu-page-section .section-header {
-    padding: clamp(1.5rem, 4vw, 3rem) 1.25rem;
-    border-radius: 32px;
-    border: var(--glass-edge);
-    box-shadow: var(--glass-depth);
+.product-card .card-price {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--primary);
+}
+
+/* ==========================================================================
+   Kartu kategori — dulu blok coklat gelap penuh. Sekarang netral.
+   ========================================================================== */
+.category-card {
+    background: var(--surface-solid);
+    color: var(--text);
+    padding: 24px;
+    text-align: left;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.category-card::before { content: none; display: none; }
+
+.category-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+
+.category-card p {
+    opacity: 1;
+    font-size: 0.87rem;
+    color: var(--text-light);
+    line-height: 1.55;
+}
+
+.category-card .count {
+    opacity: 1;
+    margin-top: 14px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.category-card:hover h3 { color: var(--accent-hover); }
+
+/* ==========================================================================
+   Filter & pencarian
+   ========================================================================== */
+.filter-bar {
+    padding: 10px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+}
+
+.search-box input {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-solid);
+    color: var(--text);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 9px 14px 9px 38px;
+}
+
+.search-box input::placeholder { color: var(--text-light); opacity: 0.75; }
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--surface-solid);
+}
+
+/* ==========================================================================
+   Form, tabel, dan permukaan admin
+   ========================================================================== */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-solid);
+    color: var(--text);
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Stat card: hapus strip warna 4px di atas (penanda template generik) */
+.stat-card {
+    padding: 20px;
+    border-radius: var(--radius);
+}
+
+.stat-card::before {
+    content: none;
+    display: none;
+}
+
+.stat-card .stat-value {
+    font-family: var(--font-sans);
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-card .stat-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+
+.admin-content { background: transparent; padding: 28px 32px; }
+
+.admin-header h1 {
+    font-size: 1.5rem;
+    letter-spacing: -0.028em;
+}
+
+/* Sidebar admin: gelap pekat jadi panel netral */
+.admin-sidebar {
+    background: var(--surface-solid);
+    color: var(--text);
+    border: none;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.admin-sidebar .sidebar-brand {
+    font-family: var(--font-brand);
+    color: var(--primary);
+    border-bottom: 1px solid var(--line);
+    font-size: 1.2rem;
+}
+
+.admin-sidebar .sidebar-brand span {
+    color: var(--accent);
+}
+
+/* Tombol logout di sidebar: dulu putih-di-atas-gelap, sekarang ikut tema terang */
+.sidebar-logout {
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    margin: 2px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.87rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.sidebar-logout:hover {
+    background: rgba(163, 58, 50, 0.08);
+    color: var(--danger);
+}
+
+.sidebar-nav a {
+    color: var(--text-light);
+    font-weight: 500;
+    font-size: 0.87rem;
+    border-radius: var(--radius-sm);
+    margin: 2px 10px;
+    padding: 10px 14px;
+}
+
+.sidebar-nav a:hover {
+    background: var(--surface-sunken);
+    color: var(--primary);
+}
+
+.sidebar-nav a.active {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-weight: 600;
+}
+
+.admin-table {
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.admin-table th {
+    background: var(--surface-sunken);
+    color: var(--text-light);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-table td { border-bottom: 1px solid var(--line); }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: var(--surface-sunken); }
+
+/* ==========================================================================
+   Status & alert — warna fungsional saja, disaturasi
+   ========================================================================== */
+.status-badge {
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 4px 10px;
+}
+
+.status-pending { background: rgba(154, 107, 33, 0.10); color: var(--warning); }
+.status-processing { background: rgba(138, 90, 59, 0.12); color: var(--accent-hover); }
+.status-completed { background: rgba(47, 107, 79, 0.10); color: var(--success); }
+.status-cancelled { background: rgba(163, 58, 50, 0.10); color: var(--danger); }
+
+.alert {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface-solid);
+    font-size: 0.9rem;
+}
+
+.alert-success { border-color: rgba(47, 107, 79, 0.25); background: rgba(47, 107, 79, 0.06); color: #235440; }
+.alert-error { border-color: rgba(163, 58, 50, 0.25); background: rgba(163, 58, 50, 0.06); color: #8a3029; }
+
+.menu-table-alert {
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xs);
+    color: var(--text);
+}
+
+.menu-table-alert .icon { color: var(--accent); }
+
+/* ==========================================================================
+   Keranjang, checkout, pelacakan
+   ========================================================================== */
+.table-info-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+}
+
+.badge-method {
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text-light);
+    font-size: 0.78rem;
+}
+
+.live-pill {
+    background: rgba(47, 107, 79, 0.08);
+    border: 1px solid rgba(47, 107, 79, 0.20);
+    color: var(--success);
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.live-pill.is-stale {
+    background: var(--surface-sunken);
+    border-color: var(--line);
+    color: var(--text-light);
+}
+
+/* Bar keranjang mengambang */
+.floating-bar-inner {
+    background: rgba(36, 28, 24, 0.94);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
-    background:
-        radial-gradient(ellipse at 12% 110%, rgba(168, 218, 215, 0.65), transparent 50%),
-        radial-gradient(ellipse at 88% 10%, rgba(245, 200, 175, 0.65), transparent 50%),
-        linear-gradient(
-            120deg,
-            rgba(255, 252, 244, 0.85) 0%,
-            rgba(255, 244, 229, 0.55) 40%,
-            rgba(255, 255, 255, 0.78) 60%,
-            rgba(215, 241, 236, 0.68) 100%
-        );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    color: #fff;
 }
 
+.floating-bar-btn {
+    background: #fff;
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.floating-bar-btn:hover { background: rgba(255, 255, 255, 0.9); }
+
+/* ==========================================================================
+   Footer & toast
+   ========================================================================== */
 .footer {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 248, 240, 0.65));
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255, 255, 255, 0.65);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
 }
 
+.footer,
+.footer p { color: var(--text-light); font-size: 0.85rem; }
+
+.toast {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    font-size: 0.88rem;
+    font-weight: 500;
+    background: var(--surface-solid);
+    color: var(--text);
+}
+
+.toast-success { border-color: rgba(47, 107, 79, 0.30); color: #235440; }
+.toast-error { border-color: rgba(163, 58, 50, 0.30); color: #8a3029; }
+.toast-info { border-color: var(--line-strong); color: var(--text); }
+
+/* ==========================================================================
+   Aksesibilitas
+   ========================================================================== */
 :focus-visible {
-    outline: 3px solid #215f78;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass-fill: #fff;
+        --glass-fill-hover: #fff;
+        --surface: #fff;
+        --glass-blur: none;
+        --glass-blur-sm: none;
+    }
+    .navbar, .filter-bar, .checkout-form, .order-summary, .cart-summary-box,
+    .cart-table, .payment-card, .success-card, .auth-card, .floating-bar-inner {
+        background: #fff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+/* ==========================================================================
+   Responsif
+   ========================================================================== */
+@media (max-width: 900px) {
+    .hero .container {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    .hero-visual { display: none; }
 }
 
 @media (max-width: 650px) {
     .navbar {
         margin: 8px auto;
         top: 6px;
+        border-radius: var(--radius);
     }
-    .navbar .container {
-        padding-inline: 14px;
-    }
-    .filter-bar {
-        padding: 10px;
-    }
-    .category-scroll-container,
-    .search-box {
-        max-width: 100%;
-    }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-    :root {
-        --glass-fill: #fff9f3;
-        --glass-fill-hover: #fffdfb;
-        --glass-blur: none;
-    }
-    .menu-page-section .section-header {
-        background: #fff9f3;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .product-card,
-    .category-card,
-    .btn-primary,
-    .filter-btn,
-    .cart-btn {
-        transition: none !important;
-        transform: none !important;
-    }
+    .navbar .container { padding-inline: 12px; }
+    .filter-bar { padding: 8px; border-radius: var(--radius); }
+    .section-header { margin-bottom: 20px; }
+    .products-grid { gap: 14px; }
+    .stat-card { padding: 16px; }
+    .stat-card .stat-value { font-size: 1.45rem; }
+    .admin-content { padding: 68px 14px 28px; }
+    .product-card .card-body { padding: 14px 14px 2px; }
+    .product-card .card-footer { padding: 12px 14px 14px; }
 }

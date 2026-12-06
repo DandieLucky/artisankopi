@@ -11,7 +11,7 @@
         <div class="hero-visual">
             <div class="coffee-illustration-wrapper">
                 <!-- Floating coffee beans micro-animations -->
-                <svg class="floating-bean floating-bean-1" viewBox="0 0 24 24" fill="#6F4E37">
+                <svg class="floating-bean floating-bean-1" viewBox="0 0 24 24" fill="#8A5A3B">
                     <path d="M12 2C7.03 2 3 6.03 3 11c0 3.31 1.79 6.2 4.47 7.76.24-.65.59-1.35 1.07-2.07C7.4 14.9 6.7 12.8 7 10.5c.34-2.58 2.21-4.66 4.76-5.28 1.54-.37 3.03-.17 4.28.45C17.2 4.09 14.81 2 12 2zm1 4.5c-.32 0-.64.03-.95.09-2.14.44-3.7 2.19-3.98 4.34-.23 1.8.31 3.47 1.35 4.67.65-.95 1.48-1.78 2.45-2.43 1.34-.9 2.87-1.42 4.43-1.5-.18-2.91-2.42-5.17-3.3-5.17z"/>
                 </svg>
                 <svg class="floating-bean floating-bean-2" viewBox="0 0 24 24" fill="#8B5A2B">
@@ -20,18 +20,18 @@
 
                 <!-- Natural Steaming Coffee Cup SVG -->
                 <svg class="coffee-svg-cup" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g stroke="#C49B71" stroke-width="3" stroke-linecap="round">
+                    <g stroke="#B98A62" stroke-width="3" stroke-linecap="round">
                         <path class="steam-path" d="M60 45 C 55 35, 65 25, 60 15" />
                         <path class="steam-path" d="M78 40 C 85 30, 72 20, 78 8" />
                         <path class="steam-path" d="M96 45 C 92 35, 102 25, 96 15" />
                     </g>
-                    <ellipse cx="80" cy="140" rx="60" ry="10" fill="#E8D8C8" stroke="#6F4E37" stroke-width="3"/>
+                    <ellipse cx="80" cy="140" rx="60" ry="10" fill="#E8D8C8" stroke="#8A5A3B" stroke-width="3"/>
                     <ellipse cx="80" cy="138" rx="48" ry="7" fill="#D7C4B2"/>
-                    <path d="M35 60 L45 125 C 47 133, 113 133, 115 125 L125 60 Z" fill="#FBF7F2" stroke="#6F4E37" stroke-width="4"/>
-                    <path d="M120 70 C 145 72, 145 110, 113 112" fill="none" stroke="#6F4E37" stroke-width="4" stroke-linecap="round"/>
-                    <ellipse cx="80" cy="62" rx="45" ry="12" fill="#5A3825" stroke="#6F4E37" stroke-width="3"/>
+                    <path d="M35 60 L45 125 C 47 133, 113 133, 115 125 L125 60 Z" fill="#FBF7F2" stroke="#8A5A3B" stroke-width="4"/>
+                    <path d="M120 70 C 145 72, 145 110, 113 112" fill="none" stroke="#8A5A3B" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="80" cy="62" rx="45" ry="12" fill="#5A3825" stroke="#8A5A3B" stroke-width="3"/>
                     <ellipse cx="80" cy="62" rx="38" ry="9" fill="#3D2314"/>
-                    <path d="M72 61 C 77 58, 83 58, 88 61 C 83 63, 77 63, 72 61 Z" fill="#C49B71" opacity="0.8"/>
+                    <path d="M72 61 C 77 58, 83 58, 88 61 C 83 63, 77 63, 72 61 Z" fill="#B98A62" opacity="0.8"/>
                 </svg>
             </div>
         </div>

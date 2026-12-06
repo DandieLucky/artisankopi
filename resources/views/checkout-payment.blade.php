@@ -51,7 +51,7 @@
         </div>
         @else
         {{-- Jika API Key Midtrans belum diisi di .env --}}
-        <div class="gateway-unconfigured-notice" style="background: #FFFDF9; border: 1px dashed var(--accent); padding: 18px; border-radius: 10px; text-align: center;">
+        <div class="gateway-unconfigured-notice" style="background: rgba(246,244,241,0.6); border: 1px dashed var(--accent-line); padding: 18px; border-radius: 10px; text-align: center;">
             <p style="margin: 0 0 6px; font-weight: 600; color: #92400E;">Mode Demo / Simulasi Pembayaran</p>
             <p style="font-size:0.82rem;margin:0 0 14px;color:var(--text-light); line-height: 1.4;">
                 Kunci Midtrans Sandbox dapat diisi melalui <code>.env</code> (MIDTRANS_SERVER_KEY). Untuk keperluan demo & review, Anda dapat mengonfirmasi pembayaran instan di bawah ini.
@@ -123,7 +123,7 @@
     padding-top: 10px;
 }
 .gateway-methods-banner {
-    background: #FFF8F0;
+    background: #F6F4F1;
     border: 1px solid var(--accent);
     border-radius: var(--radius-sm);
     padding: 12px;

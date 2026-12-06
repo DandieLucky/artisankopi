@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin - Artisan Kopi')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
     <style>
         .admin-nav-toggle { display: none; }
         .admin-backdrop { display: none; }
@@ -167,7 +168,7 @@
                     <x-icon name="gear" :size="17" /> Pengaturan
                 </a>
             </li>
-            <li style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+            <li style="margin-top: 20px; border-top: 1px solid var(--line); padding-top: 10px;">
                 <a href="{{ route('home') }}" target="_blank">
                     <x-icon name="globe" :size="17" /> Lihat Website
                 </a>
@@ -175,7 +176,7 @@
             <li>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" style="background:none;border:none;color:rgba(255,255,255,0.8);padding:12px 24px;cursor:pointer;font-size:0.9rem;width:100%;text-align:left;display:flex;align-items:center;gap:8px;">
+                    <button type="submit" class="sidebar-logout">
                         <x-icon name="logout" :size="17" /> Logout
                     </button>
                 </form>

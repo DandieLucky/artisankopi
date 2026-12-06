@@ -66,7 +66,7 @@
                 </a>
             </td>
             <td>
-                <span class="badge" style="background: #EFE6DD; color: #6F4E37; font-weight: 600;">
+                <span class="badge" style="background: #EFE6DD; color: #8A5A3B; font-weight: 600;">
                     <x-icon name="chair" :size="14" /> Meja {{ $order->table_number ?? '-' }}
                 </span>
             </td>

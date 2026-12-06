@@ -7,10 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #3C2415;
-            --accent: #D4A574;
-            --cream: #FFF8F0;
-            --warm-gray: #F5EDE4;
+            --primary: #241C18;
+            --accent: #8A5A3B;
+            --cream: #F6F4F1;
+            --warm-gray: #ECE8E3;
             --white: #FFFFFF;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -63,7 +63,7 @@
             color: white;
         }
         .btn-primary:hover {
-            background: #5C3D2E;
+            background: #33281F;
         }
         .btn-outline {
             background: white;

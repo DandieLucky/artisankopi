@@ -33,7 +33,7 @@
         @forelse($tables as $table)
         <tr>
             <td>
-                <span class="badge" style="background: #EFE6DD; color: #6F4E37; font-weight: 700; font-size: 0.95rem; padding: 6px 12px;">
+                <span class="badge" style="background: #EFE6DD; color: #8A5A3B; font-weight: 700; font-size: 0.95rem; padding: 6px 12px;">
                     <x-icon name="chair" :size="15" /> Meja {{ $table->table_number }}
                 </span>
             </td>
@@ -63,7 +63,7 @@
                 <span style="font-weight: 600; color: #374151;">{{ $table->orders_count }} Pesanan</span>
             </td>
             <td>
-                <a href="{{ url('/menu?table=' . $table->token) }}" target="_blank" style="font-size: 0.82rem; color: #6F4E37; text-decoration: underline;">
+                <a href="{{ url('/menu?table=' . $table->token) }}" target="_blank" style="font-size: 0.82rem; color: #8A5A3B; text-decoration: underline;">
                     Buka Menu Meja ↗
                 </a>
             </td>

@@ -11,7 +11,7 @@
         <p style="color: var(--text-light); margin-top: 4px;">Dibuat pada {{ $order->created_at->format('d M Y, H:i') }} WIB</p>
     </div>
     <div>
-        <span class="badge" style="background: #EFE6DD; color: #6F4E37; font-size: 1.1rem; padding: 8px 18px; font-weight: 700;">
+        <span class="badge" style="background: #EFE6DD; color: #8A5A3B; font-size: 1.1rem; padding: 8px 18px; font-weight: 700;">
             <x-icon name="chair" :size="15" /> Meja {{ $order->table_number ?? '-' }}
         </span>
     </div>
@@ -95,7 +95,7 @@
         @endforeach
         <tr style="background: #F9F6F0;">
             <td colspan="3" style="text-align: right; font-size: 1.05rem;"><strong>Grand Total:</strong></td>
-            <td style="text-align: right; font-size: 1.15rem; color: #6F4E37;"><strong>{{ $order->formatted_total }}</strong></td>
+            <td style="text-align: right; font-size: 1.15rem; color: #8A5A3B;"><strong>{{ $order->formatted_total }}</strong></td>
         </tr>
         </tbody>
     </table></div>

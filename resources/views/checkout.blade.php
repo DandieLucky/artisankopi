@@ -78,7 +78,7 @@
 @section('styles')
 <style>
 .table-banner-card {
-    background: linear-gradient(135deg, var(--warm-gray) 0%, #FFF8F0 100%);
+    background: linear-gradient(135deg, var(--warm-gray) 0%, #F6F4F1 100%);
     border: 2px solid var(--accent);
     border-radius: var(--radius);
     padding: 18px;

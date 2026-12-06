@@ -39,7 +39,7 @@
             <code>{{ $systemInfo['client_key_hint'] }}</code>
         </div>
 
-        <div style="background: #F9F6F0; padding: 12px; border-radius: 8px; font-size: 0.85rem; color: #6F4E37;">
+        <div style="background: #F9F6F0; padding: 12px; border-radius: 8px; font-size: 0.85rem; color: #8A5A3B;">
             <x-icon name="info" :size="15" /> <strong>Tips Sandbox:</strong> Kunci Midtrans diatur melalui environment variable (<code>.env</code> untuk lokal, atau Environment Variables di Render Dashboard).
         </div>
     </div>
@@ -64,7 +64,7 @@
             <tr style="border-bottom: 1px solid #f4f4f4;">
                 <td style="padding: 8px 0; color: #666;">Database Driver:</td>
                 <td style="padding: 8px 0; font-weight: 600;">
-                    <span class="badge" style="background: #EFE6DD; color: #6F4E37;">{{ strtoupper($systemInfo['db_connection']) }}</span>
+                    <span class="badge" style="background: #EFE6DD; color: #8A5A3B;">{{ strtoupper($systemInfo['db_connection']) }}</span>
                 </td>
             </tr>
             <tr style="border-bottom: 1px solid #f4f4f4;">

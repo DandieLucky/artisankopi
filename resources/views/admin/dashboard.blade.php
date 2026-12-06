@@ -10,7 +10,7 @@
 </div>
 
 <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
-    <div class="stat-card" style="border-left: 4px solid #6F4E37;">
+    <div class="stat-card" style="border-left: 4px solid #8A5A3B;">
         <div class="stat-value" data-stat="total_orders" style="font-size: 2rem;">{{ $stats['total_orders'] }}</div>
         <div class="stat-label">Total Pesanan</div>
     </div>
@@ -27,7 +27,7 @@
         <div class="stat-label">Pesanan Selesai</div>
     </div>
     <div class="stat-card" style="border-left: 4px solid #8B5A2B;">
-        <div class="stat-value" data-stat="total_revenue" style="font-size: 1.6rem; color: #6F4E37;">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</div>
+        <div class="stat-value" data-stat="total_revenue" style="font-size: 1.6rem; color: #8A5A3B;">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</div>
         <div class="stat-label">Ringkasan Penjualan (Lunas)</div>
     </div>
     <div class="stat-card" style="border-left: 4px solid #6366F1;">
@@ -64,7 +64,7 @@
                 </a>
             </td>
             <td>
-                <span class="badge" style="background: #EFE6DD; color: #6F4E37; font-weight: 600;">
+                <span class="badge" style="background: #EFE6DD; color: #8A5A3B; font-weight: 600;">
                     <x-icon name="chair" :size="14" /> Meja {{ $order->table_number }}
                 </span>
             </td>
@@ -139,12 +139,12 @@
     function renderRow(o) {
         const st = statusMeta[o.status] || { bg: '#F3F4F6', color: '#374151', label: o.status };
         const paid = o.payment_status === 'paid'
-            ? `<span style="background:#D1FAE5;color:#065F46;padding:4px 8px;border-radius:4px;font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${iconCheck} Lunas</span>`
-            : `<span style="background:#FEF3C7;color:#92400E;padding:4px 8px;border-radius:4px;font-size:0.8rem;font-weight:600;">${esc((o.payment_status || 'unpaid').charAt(0).toUpperCase() + (o.payment_status || 'unpaid').slice(1))}</span>`;
+            ? `<span style="background:rgba(47,107,79,0.10);color:#2F6B4F;padding:4px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${iconCheck} Lunas</span>`
+            : `<span style="background:rgba(154,107,33,0.10);color:#9A6B21;padding:4px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;">${esc((o.payment_status || 'unpaid').charAt(0).toUpperCase() + (o.payment_status || 'unpaid').slice(1))}</span>`;
 
         return `<tr>
             <td><a href="${o.url}"><strong>${esc(o.order_number)}</strong></a></td>
-            <td><span class="badge" style="background:#EFE6DD;color:#6F4E37;font-weight:600;">${iconChair} Meja ${esc(o.table_number ?? '-')}</span></td>
+            <td><span class="badge" style="background:rgba(138,90,59,0.10);color:#74492D;font-weight:600;border-radius:999px;">${iconChair} Meja ${esc(o.table_number ?? '-')}</span></td>
             <td>${esc(o.customer_name ?? '-')}</td>
             <td><strong>${esc(o.formatted_total)}</strong></td>
             <td><span style="background:${st.bg};color:${st.color};padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;">${esc(st.label)}</span></td>
