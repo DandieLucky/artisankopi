@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Code Meja Restoran - Artisan Kopi</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #241C18;
@@ -15,7 +14,7 @@
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
             background: var(--cream);
             color: var(--primary);
             padding: 24px 16px;
@@ -26,7 +25,7 @@
             text-align: center;
         }
         .header-section h1 {
-            font-family: 'Playfair Display', serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
             font-size: 2.2rem;
             color: var(--primary);
             margin-bottom: 8px;
@@ -121,7 +120,7 @@
             background: linear-gradient(90deg, var(--accent) 0%, var(--primary) 100%);
         }
         .standee-brand {
-            font-family: 'Playfair Display', serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--primary);
@@ -131,7 +130,7 @@
         .table-pill {
             background: var(--primary);
             color: var(--accent);
-            font-family: 'Playfair Display', serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             padding: 6px 28px;

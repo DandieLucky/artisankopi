@@ -78,7 +78,7 @@
 .success-table-hero .table-title {
     font-size: 1.8rem;
     font-weight: 700;
-    font-family: 'Playfair Display', serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
     color: var(--accent-light);
     letter-spacing: 1px;
 }
