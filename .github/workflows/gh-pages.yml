@@ -1,0 +1,36 @@
+name: Rebuild GitHub Pages storefront
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "storefront/**"
+      - "scripts/build-pages.sh"
+      - "public/css/**"
+      - "public/images/products/**"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build storefront
+        run: |
+          rm -rf dist-pages
+          sh scripts/build-pages.sh dist-pages
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: dist-pages
+          force_orphan: true
+          user_name: DandieLucky
+          user_email: dandielucky@users.noreply.github.com
